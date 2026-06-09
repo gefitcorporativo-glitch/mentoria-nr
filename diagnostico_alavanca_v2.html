@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico — QG.90</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --preto: #111110;
+  --cinza-escuro: #1E1E1C;
+  --cinza-medio: #3A3A38;
+  --cinza-borda: #D0CEC8;
+  --cinza-fundo: #F4F2EE;
+  --cinza-card: #FAFAF8;
+  --laranja: #D4620A;
+  --laranja-light: #FDF0E6;
+  --laranja-mid: #E87A2A;
+  --texto: #1E1E1C;
+  --texto-sec: #5A5855;
+  --texto-muted: #8A8884;
+  --branco: #ffffff;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --borda: 0.5px solid #D0CEC8;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cinza-fundo);
+  color: var(--texto);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ======= PRINT ======= */
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body { background: white; font-size: 11px; color: #111; }
+  .no-print { display: none !important; }
+  .tab-content { display: block !important; }
+  .tab-nav { display: none !important; }
+  header { background: #111110 !important; padding: 1.2rem 1.5rem !important; }
+  header h1 { font-size: 1.4rem !important; }
+  .wrapper { padding: 0.8rem !important; max-width: 100% !important; }
+  .card { border: 0.5px solid #ccc !important; box-shadow: none !important; padding: 0.8rem !important; margin-bottom: 0.6rem !important; break-inside: avoid; }
+  .section-title { margin: 1.2rem 0 0.5rem !important; font-size: 1rem !important; }
+  .grid-2, .grid-3, .grid-4 { gap: 0.5rem !important; }
+  input, select, textarea { border: 0.5px solid #bbb !important; background: white !important; font-size: 10px !important; padding: 4px 6px !important; }
+  .summary-score { background: #111110 !important; padding: 1rem !important; }
+  .pill { border: 0.5px solid #999 !important; }
+  .meter { height: 4px !important; }
+  .meter-fill { print-color-adjust: exact !important; }
+  .tag.selected { background: #D4620A !important; }
+  .check-item.checked { background: #FDF0E6 !important; }
+  .prog-badge { background: #111 !important; }
+  @page { size: A4 portrait; margin: 12mm 14mm; }
+}
+
+/* ======= HEADER ======= */
+header {
+  background: var(--preto);
+  color: white;
+  padding: 1.8rem 2.5rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.logo-mark {
+  width: 48px; height: 48px;
+  background: var(--laranja);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Serif Display', serif;
+  font-size: 10px;
+  color: white;
+  letter-spacing: 0.5px;
+  text-align: center;
+  line-height: 1.2;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.logo-mark img { width: 100%; height: 100%; object-fit: contain; }
+.header-text h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.7rem;
+  font-weight: 400;
+  line-height: 1.15;
+}
+.header-text p { font-size: 12px; opacity: 0.55; margin-top: 4px; }
+
+.header-right { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; min-width: 280px; }
+.header-right label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.5; display: block; margin-bottom: 2px; }
+.header-right input[type=text], .header-right input[type=date], .header-right select {
+  background: rgba(255,255,255,0.08);
+  border: 0.5px solid rgba(255,255,255,0.2);
+  color: white;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+  margin-bottom: 0;
+  width: 100%;
+}
+.header-right select option { background: #1E1E1C; color: white; }
+.header-right input::placeholder { color: rgba(255,255,255,0.3); }
+.header-right .hrow { width: 100%; }
+.header-right .hrow-split { display: flex; gap: 6px; width: 100%; align-items: flex-end; }
+.header-right .hrow-split > div { flex: 1; }
+.prog-vigencia {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.prog-vigencia.show { display: flex; }
+.prog-vigencia label { font-size: 10px; opacity: 0.5; white-space: nowrap; margin-bottom: 0; }
+.prog-vigencia input[type=date] { font-size: 11px; padding: 4px 7px; }
+.prog-vigencia span { opacity: 0.4; font-size: 12px; color: white; }
+
+/* TABS */
+.tab-nav {
+  display: flex;
+  border-bottom: 1px solid var(--cinza-borda);
+  background: var(--cinza-escuro);
+  padding: 0 1.5rem;
+  gap: 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.tab-btn {
+  padding: 12px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.45);
+  cursor: pointer;
+  border: none;
+  background: none;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  font-family: 'DM Sans', sans-serif;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: rgba(255,255,255,0.75); }
+.tab-btn.active { color: white; border-bottom-color: var(--laranja); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* WRAPPER */
+.wrapper { max-width: 920px; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; }
+
+/* SECTION TITLE */
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: var(--preto);
+  margin: 2rem 0 0.8rem;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--cinza-borda);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.section-title .num {
+  background: var(--preto);
+  color: white;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+/* CARD */
+.card {
+  background: var(--branco);
+  border: var(--borda);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  margin-bottom: 0.8rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.card-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--texto-muted);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+/* GRIDS */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.8rem; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; }
+
+/* FORM ELEMENTS */
+label.field-label {
+  font-size: 11px;
+  color: var(--texto-sec);
+  display: block;
+  margin-bottom: 3px;
+  font-weight: 500;
+}
+input[type=text], input[type=number], input[type=date], select, textarea {
+  width: 100%;
+  border: 0.5px solid var(--cinza-borda);
+  border-radius: var(--radius);
+  padding: 7px 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--texto);
+  background: var(--cinza-card);
+  transition: border 0.15s;
+  margin-bottom: 10px;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--laranja-mid);
+  background: white;
+}
+textarea { resize: vertical; min-height: 72px; }
+.field-group { margin-bottom: 2px; }
+
+/* METRIC CARDS */
+.metric-card {
+  background: var(--cinza-fundo);
+  border: var(--borda);
+  border-radius: var(--radius);
+  padding: 0.8rem 1rem;
+  text-align: center;
+}
+.mc-label { font-size: 10px; color: var(--texto-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+.mc-value { font-size: 1.4rem; font-weight: 600; color: var(--preto); line-height: 1; }
+.mc-unit { font-size: 11px; color: var(--texto-muted); margin-top: 2px; }
+
+/* PILLAR ROWS */
+.pillar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 0.5px solid #EDEAE4;
+}
+.pillar-row:last-child { border-bottom: none; }
+.pillar-name { font-size: 12px; font-weight: 500; width: 155px; flex-shrink: 0; }
+.pillar-name small { display: block; font-weight: 400; color: var(--texto-muted); font-size: 10px; }
+.score-select {
+  width: auto; min-width: 56px;
+  margin-bottom: 0; padding: 4px 6px;
+  font-size: 12px; text-align: center;
+}
+.meter { flex: 1; height: 5px; background: #E8E5DF; border-radius: 10px; overflow: hidden; }
+.meter-fill { height: 100%; border-radius: 10px; transition: width 0.3s; background: var(--laranja); }
+.score-label { font-size: 11px; width: 88px; text-align: right; color: var(--texto-sec); }
+
+/* PILLS */
+.pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+.pill-dark { background: var(--preto); color: white; }
+.pill-orange { background: var(--laranja-light); color: var(--laranja); border: 0.5px solid #F0C4A0; }
+.pill-gray { background: var(--cinza-fundo); color: var(--texto-sec); border: var(--borda); }
+
+/* CHECKBOXES */
+.checklist { display: flex; flex-direction: column; gap: 5px; }
+.check-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  border: 0.5px solid #E8E5DF;
+  background: var(--cinza-card);
+  cursor: pointer;
+  font-size: 12px;
+  transition: background 0.1s;
+}
+.check-item:hover { background: var(--laranja-light); }
+.check-item input[type=checkbox] { width: 15px; height: 15px; accent-color: var(--laranja); cursor: pointer; margin-bottom: 0; flex-shrink: 0; }
+.check-item.checked { background: var(--laranja-light); border-color: #F0C4A0; }
+.check-item.checked .ci-text { color: var(--laranja); }
+
+/* RISK ITEMS */
+.risk-list { display: flex; flex-direction: column; gap: 5px; }
+.risk-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius);
+  border: 0.5px solid #E8E5DF;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.risk-item input[type=checkbox] { width: 15px; height: 15px; accent-color: var(--laranja); flex-shrink: 0; margin-bottom: 0; }
+.risk-item.active-risk { background: var(--laranja-light); border-color: #F0C4A0; }
+.risk-item.critical-risk { background: #FDF4F0; border-color: #E8C4B0; }
+.risk-item.critical-risk input[type=checkbox] { accent-color: #A03000; }
+.risk-item.critical-risk.active-risk { background: #FAE0D0; border-color: #D07050; }
+
+/* LEAD BAR */
+.lead-bar { display: flex; border-radius: var(--radius); overflow: hidden; height: 32px; margin: 0.8rem 0 0.4rem; border: 0.5px solid var(--cinza-borda); }
+.lead-5 { background: var(--preto); display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: 600; transition: width 0.3s; padding: 0 6px; }
+.lead-95 { background: var(--laranja-light); display: flex; align-items: center; justify-content: center; color: var(--laranja); font-size: 11px; font-weight: 600; flex: 1; }
+
+/* INFO BOX */
+.info-box {
+  background: var(--laranja-light);
+  border-left: 2px solid var(--laranja-mid);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--laranja);
+  margin: 6px 0;
+  line-height: 1.5;
+}
+
+/* TAGS */
+.tag-group { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.tag {
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 0.5px solid var(--cinza-borda);
+  font-size: 11px;
+  cursor: pointer;
+  background: white;
+  user-select: none;
+  transition: all 0.12s;
+}
+.tag:hover { border-color: var(--laranja-mid); }
+.tag.selected { background: var(--preto); border-color: var(--preto); color: white; }
+
+/* SCORE SUMMARY */
+.summary-score {
+  background: var(--preto);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  color: white;
+  text-align: center;
+  margin: 1rem 0;
+}
+.summary-score h2 { font-family: 'DM Serif Display', serif; font-size: 1.2rem; font-weight: 400; margin-bottom: 0.8rem; opacity: 0.7; }
+.score-ring { font-size: 3.5rem; font-weight: 700; line-height: 1; }
+.score-ring span { font-size: 1.2rem; opacity: 0.5; }
+.score-desc { margin-top: 6px; opacity: 0.6; font-size: 13px; }
+.score-accent { color: var(--laranja-mid); }
+
+/* DIVIDER */
+.divider { height: 0.5px; background: #EDEAE4; margin: 0.8rem 0; }
+
+/* BUTTONS */
+.btn-export {
+  background: var(--preto);
+  color: white;
+  border: none;
+  padding: 10px 22px;
+  border-radius: var(--radius);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.btn-export:hover { background: var(--cinza-escuro); }
+.btn-orange {
+  background: var(--laranja);
+  color: white;
+  border: none;
+  padding: 10px 22px;
+  border-radius: var(--radius);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.btn-orange:hover { opacity: 0.88; }
+.btn-secondary {
+  background: white;
+  color: var(--texto);
+  border: 0.5px solid var(--cinza-borda);
+  padding: 7px 14px;
+  border-radius: var(--radius);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.12s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-secondary:hover { background: var(--cinza-fundo); }
+.action-bar {
+  display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end;
+  padding: 1.2rem 0 0;
+  border-top: 0.5px solid var(--cinza-borda);
+  margin-top: 1rem;
+}
+
+/* ======= ABA TRANSCRIÇÃO ======= */
+.transcricao-area {
+  background: white;
+  border: var(--borda);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.transcricao-area textarea {
+  min-height: 180px;
+  font-size: 13px;
+  background: var(--cinza-card);
+  margin-bottom: 0;
+}
+.ai-output {
+  background: var(--cinza-card);
+  border: var(--borda);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  margin-top: 1rem;
+  min-height: 200px;
+}
+.ai-output-inner { font-size: 13px; line-height: 1.7; color: var(--texto); }
+.ai-output-inner h3 { font-family: 'DM Serif Display', serif; font-size: 1rem; font-weight: 400; margin: 1rem 0 0.4rem; color: var(--preto); border-bottom: 0.5px solid var(--cinza-borda); padding-bottom: 4px; }
+.ai-output-inner h3:first-child { margin-top: 0; }
+.ai-output-inner ul { padding-left: 1rem; margin-bottom: 0.6rem; }
+.ai-output-inner li { margin-bottom: 3px; }
+.ai-output-inner strong { font-weight: 600; }
+.ai-output-inner .task-item {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  border: 0.5px solid #E8E5DF;
+  margin-bottom: 4px;
+  font-size: 12px;
+  background: white;
+}
+.task-item .t-badge {
+  font-size: 9px; font-weight: 600; text-transform: uppercase;
+  padding: 2px 6px; border-radius: 4px; white-space: nowrap; flex-shrink: 0;
+}
+.badge-acao { background: var(--preto); color: white; }
+.badge-insight { background: var(--laranja-light); color: var(--laranja); }
+.badge-risco { background: #FAE0D0; color: #A03000; }
+.badge-meta { background: #E8F4E8; color: #2A6A2A; }
+.loading-dots { display: inline-flex; gap: 4px; align-items: center; }
+.loading-dots span {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--laranja);
+  animation: dot-pulse 1.2s ease-in-out infinite;
+}
+.loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dot-pulse { 0%,80%,100% { opacity: 0.2; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
+
+/* PROG BADGE (print) */
+.prog-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--preto); color: white;
+  padding: 4px 10px; border-radius: 5px; font-size: 11px;
+  margin-top: 6px;
+}
+
+/* HIST TABLE */
+.hist-table { width:100%; border-collapse:collapse; font-size:11px; min-width:780px; }
+.hist-table th { background:var(--cinza-fundo); padding:5px 4px; text-align:center; font-weight:500; color:var(--texto-sec); border:0.5px solid var(--cinza-borda); white-space:nowrap; }
+.hist-table th.row-label { text-align:left; padding-left:8px; min-width:170px; }
+.hist-table th.ns-col { min-width:68px; font-weight:500; font-size:10px; }
+.hist-table td { border:0.5px solid var(--cinza-borda); padding:2px; }
+.hist-table td.row-label { padding:5px 8px; font-size:11px; font-weight:500; color:var(--texto-sec); background:var(--cinza-fundo); white-space:nowrap; }
+.hist-table td.ns-col { text-align:center; padding:3px; background:var(--cinza-fundo); }
+.ns-toggle { display:flex; align-items:center; justify-content:center; cursor:pointer; gap:3px; }
+.ns-toggle input[type=checkbox] { width:13px; height:13px; accent-color:var(--laranja); margin:0; flex-shrink:0; }
+.ns-toggle span { font-size:10px; color:var(--texto-muted); }
+.cell-input { width:100%; border:none; background:transparent; font-size:11px; padding:4px 3px; text-align:right; font-family:'DM Sans',sans-serif; color:var(--texto); margin-bottom:0; }
+.cell-input:focus { background:var(--laranja-light); outline:none; }
+.hist-table tr.ns-row td:not(.row-label):not(.ns-col) { background:repeating-linear-gradient(45deg,#F4F2EE,#F4F2EE 3px,#E8E5DF 3px,#E8E5DF 6px); }
+.hist-table tr.ns-row .cell-input { opacity:0; pointer-events:none; }
+.hist-table tr.ns-row td.ns-col { background:var(--cinza-fundo); }
+
+/* PLANO PERFIL v2 */
+.pp-header { display:flex; gap:8px; align-items:flex-end; padding:6px 0; border-bottom:1px solid var(--cinza-borda); margin-bottom:4px; font-size:11px; }
+.pp-col-plano { width:90px; flex-shrink:0; font-size:11px; color:var(--texto-muted); }
+.pp-col-grupo { flex:1; display:flex; flex-direction:column; gap:3px; }
+.pp-col-sub { display:grid; grid-template-columns:80px 90px 1fr; gap:4px; font-size:10px; color:var(--texto-muted); padding-top:4px; }
+.pp-col-spark { width:100px; flex-shrink:0; text-align:center; font-size:10px; color:var(--texto-muted); }
+.pp-row { display:flex; gap:8px; align-items:center; padding:6px 0; border-bottom:0.5px solid #EDEAE4; }
+.pp-row:last-child { border-bottom:none; }
+.pp-row .pp-col-plano { font-size:13px; font-weight:500; color:var(--texto); padding-top:0; }
+.pp-col-grupo { display:grid; grid-template-columns:80px 90px 1fr; gap:4px; }
+.pp-col-grupo input { margin-bottom:0; padding:5px 7px; font-size:12px; }
+.pp-col-spark { display:flex; flex-direction:column; align-items:center; gap:2px; }
+.pp-delta { font-size:10px; font-weight:600; }
+.pp-delta.up { color:#1D9E75; }
+.pp-delta.dn { color:var(--laranja); }
+
+/* PASSOS v2 */
+.passo-row { display:flex; align-items:center; gap:6px; padding:5px 0; border-bottom:0.5px solid #EDEAE4; }
+.passo-row:last-child { border-bottom:none; }
+.passo-num { width:22px; height:22px; background:var(--cinza-fundo); border-radius:50%; font-size:11px; font-weight:600; color:var(--texto-sec); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.passo-acao { flex:1; margin-bottom:0; font-size:13px; }
+.passo-resp { width:130px; flex-shrink:0; margin-bottom:0; font-size:12px; }
+.passo-data { width:130px; flex-shrink:0; margin-bottom:0; font-size:12px; }
+.passo-del { background:none; border:none; color:var(--texto-muted); font-size:16px; cursor:pointer; padding:0 4px; line-height:1; flex-shrink:0; }
+.passo-del:hover { color:var(--laranja); }
+
+@media (max-width: 640px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  header { padding: 1.2rem; }
+  .wrapper { padding: 0.8rem; }
+  .tab-btn { padding: 10px 12px; font-size: 12px; }
+  .pp-inputs { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-logo">
+    <img src="data:image/png;base64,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BrYBzPovlERW9VVERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERFano4bS49QWqPS15qALvRx7tO9541UQHf2vaOfeOPHiqrLmo6mooquKrpJ5IKiF4fHJG4tcxwOQQRyK0cQoGVsWo7I7jwK3aCtfRy67dm8cV6Eooc2M7aLfqSGCy6lmjor0AGMmdhsVUeQx8l57uR7O4TGueVVLLSyFkgsfzYr5T1MdSzXjNwiIi1lnRQx0ubl6NoChtzSA6sr2kjvYxriftLVM6gTpE2O+a42g2HSljp+tdTUbqmaVxxHAJX7u889n4rlzPYFJ4QG/dtc82Dbk9g91HYqXfaua0XJyHaq72a2XC83OC22uklq6yd27HFG3LnH+Q7STwCsls56P8AZ7fFDX6vlNyrMBxo43FsEZ7iRxeR7B4Fb5st2c2PQdt6ujYKq4ytxUV0jAHv+a35LPAe3K2u71QobTWVpIAp4Hykn5rSf5KRxHHZJ3fTpzZvHefbzWhQYLHC36lQLnhuHusJqDUukNC2yOK411DaqdjPwNLE0BxHzI2jOPIYUH666RNwqTLS6Qt7aKI8BWVbQ+U+LWfBb7d7yUGV1XV19XJV11TNVVEp3pJZnl73HvJPErgUxSYBTxdKXpu69nd7qKqscnl6MXRHVt7/AGXdvV2ud6r3112r6iuqX85JpC4+QzyHgOC6sEMtROyCCJ8ssjg1jGNLnOJ5AAcysxozSt71deGWux0bqiY4Mjzwjhb8p7uwfaezJVr9k+yix6GhZWSBtwvTm+vVvbwjyOLYx8UdmeZ8uC2q/E4KBurtduA/Mgtaiw6atdrbBvJ/M1AN32bu0bs/k1Jq4FtyrCILdbWu4sc4cZJSO1rckNHbu57QozUq9JrVn3w7QH2ymm36Gzg07MH1TMeMrvPIDfqKPtO6eveoqz0Sx2uqr5hjeEMZIZntceTR4khZaGSQwCaoNic+oDcFirGME/0oBcDLrJ3lYtFPWi+jpcajcqNV3VlEw8TS0mJJPIvPqg+QcpWp9jmzqG0i3O07FM3OTNJK/rie/fBBHkMDwWnUaQUkTrAl3JbcGB1UouQG81S9FZrUvRwslSXS6fvdXQOPERVLBMzyBG64Dz3lG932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OOuB/pMg+kODPq8fFQ7I98j3SSOc97iS5zjkkntK+UVvpqSGmbqxNsqtUVUtQ7WkN0REWwtdERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERF+gkEEEgjkQvxERS5s1256h04IqC+h97tjQGgvcBPE35r/jY7ne8KyeitZac1hQ+l2G4x1G6MyQu9WWL6TDxHnyPYSqILtWq419puEVwtlZPR1cJzHNC8tc32j3KDr8Cgqbuj6LvDuUzRY1NT9F/Sb4969BUVddm3SEc3q7frinLgBgXGmj4+ckY/a39HtU76ev9l1DRCsslzpa+A83QyAlvg4c2nwIBVOq8PqKQ2kblx3d6tdLXQVQvG7PhvWTREWktxERERF+HgMlaLrvavo3STJIqm4trq9o4UdGRI/Pc4/BZ7TnwKrhtJ2vao1l1lI2U2u1O4eh07z64/wBY/gXeXAeClqLB6irN7areJ9OKjKzFqemyvd3AevBTltJ24ab0z1lDZy293NpLS2J+IIj85/afBue3JCrXrjW+pNZVvpF9uL5mNOY6dnqwxfRaOHtOT4rXEVyocKp6MXaLu4nb8KpVmJz1Zs42HAfmaIiKSUeiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIi7FBW1lvqm1VBVz0k7PgywyFjx5EcUReEAixXoJGYUq7MNp+vJ7xFbqnUdRUU+OU8ccjv0nNLvtVntN1U9Zbmy1Em+89uAP2IipmkEMcbxqNA5BW7AppJGHXcTzK0vavqa+WOilktdb6O5odg9Ux3In5QKrBqfX2stQdZFdtR188LiQ6Fr+rjPmxmGn3IiksBgiMOuWi/G2aj8bmkEuqHG3C61dERWJQCIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIi/9k=" style="height:44px;object-fit:contain;display:block;">
+  </div>
+
+  
+  <p id="subtitle-academia" style="font-size:11px;opacity:0.5;margin-top:4px;align-self:flex-end;padding-bottom:2px;">Formulário estruturado de mentoria — preencha durante a call</p>
+  <div class="header-right no-print">
+    <div class="hrow">
+      <label>Academia / Estúdio</label>
+      <input type="text" id="academia-nome" placeholder="Nome do negócio" oninput="updateMeta()">
+    </div>
+    <div class="hrow-split">
+      <div>
+        <label>Mentor</label>
+        <input type="text" id="mentor-nome" placeholder="Seu nome">
+      </div>
+      <div>
+        <label>Instagram do negócio</label>
+        <input type="text" id="instagram-nome" placeholder="@handle">
+      </div>
+    </div>
+    <div class="hrow-split">
+      <div>
+        <label>Data da sessão</label>
+        <input type="date" id="data-sessao">
+      </div>
+      <div>
+        <label>Programa / Projeto</label>
+        <select id="prog-select" onchange="onProgChange()">
+          <option value="">Selecione...</option>
+          <option value="alavanca">🏋️ Alavanca Fitness</option>
+          <option value="comercial">📈 Treinamento Comercial</option>
+          <option value="pontual">🎯 Consultoria Pontual</option>
+        </select>
+      </div>
+    </div>
+    <div class="hrow prog-vigencia" id="prog-vigencia">
+      <label>Vigência</label>
+      <input type="date" id="vig-inicio">
+      <span>→</span>
+      <input type="date" id="vig-fim">
+    </div>
+  </div>
+</header>
+
+<!-- BARRA DE SESSÃO -->
+<div id="session-bar" class="no-print" style="background:var(--cinza-escuro);padding:6px 2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,0.06);">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div id="save-indicator" style="display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,0.45);">
+      <span id="save-dot" style="width:7px;height:7px;border-radius:50%;background:#888;display:inline-block;"></span>
+      <span id="save-label">Sem sessão ativa</span>
+    </div>
+    <span id="session-id-label" style="font-size:10px;color:rgba(255,255,255,0.25);font-family:monospace;"></span>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center;">
+    <button onclick="novaSessao()" style="background:rgba(255,255,255,0.07);border:0.5px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.7);padding:5px 12px;border-radius:6px;font-size:11px;font-family:'DM Sans',sans-serif;cursor:pointer;">+ Nova sessão</button>
+    <button onclick="salvarSessaoHTML()" style="background:var(--laranja);border:none;color:white;padding:5px 14px;border-radius:6px;font-size:11px;font-family:'DM Sans',sans-serif;cursor:pointer;font-weight:600;">⬇ Salvar sessão</button>
+    <button onclick="carregarSessoes()" style="background:rgba(255,255,255,0.07);border:0.5px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.7);padding:5px 12px;border-radius:6px;font-size:11px;font-family:'DM Sans',sans-serif;cursor:pointer;">📂 Sessões salvas</button>
+  </div>
+</div>
+
+<!-- MODAL SESSÕES SALVAS -->
+<div id="modal-sessoes" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:1000;align-items:center;justify-content:center;">
+  <div style="background:white;border-radius:12px;padding:1.5rem;max-width:560px;width:94%;max-height:70vh;display:flex;flex-direction:column;gap:12px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-weight:600;font-size:15px;">📂 Sessões salvas</div>
+      <button onclick="document.getElementById('modal-sessoes').style.display='none'" style="background:none;border:none;font-size:18px;cursor:pointer;color:#888;">×</button>
+    </div>
+    <p style="font-size:12px;color:var(--texto-muted);">Salvas localmente no navegador. Use "Salvar sessão" para baixar o HTML e guardar no Drive.</p>
+    <div id="sessoes-lista" style="overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:6px;min-height:80px;"></div>
+  </div>
+</div>
+
+<!-- MODAL OFFLINE IA -->
+<div id="modal-offline" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:1000;align-items:center;justify-content:center;">
+  <div style="background:white;border-radius:12px;padding:1.5rem;max-width:620px;width:94%;max-height:80vh;display:flex;flex-direction:column;gap:12px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-weight:600;font-size:15px;">✦ Gerar ata no Claude</div>
+      <button onclick="document.getElementById('modal-offline').style.display='none'" style="background:none;border:none;font-size:18px;cursor:pointer;color:#888;">×</button>
+    </div>
+    <div style="background:var(--laranja-light);border:0.5px solid #F0C4A0;border-radius:8px;padding:10px 14px;font-size:12px;color:var(--laranja);">
+      <strong>Arquivo rodando localmente</strong> — o navegador bloqueia chamadas à API. O prompt abaixo já está copiado. Cole no Claude.ai, gere a ata e cole o resultado de volta aqui no campo de ata manual.
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button onclick="window.open('https://claude.ai','_blank')" style="background:var(--preto);color:white;border:none;padding:8px 16px;border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;font-weight:500;">Abrir Claude.ai →</button>
+      <button onclick="navigator.clipboard.writeText(document.getElementById('modal-offline-inner').textContent)" style="background:white;color:var(--texto);border:0.5px solid var(--cinza-borda);padding:8px 14px;border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;">📋 Copiar prompt</button>
+    </div>
+    <textarea id="modal-offline-inner" style="flex:1;min-height:200px;font-size:11px;font-family:monospace;border:0.5px solid var(--cinza-borda);border-radius:8px;padding:10px;resize:none;background:var(--cinza-fundo);color:var(--texto);margin-bottom:0;" readonly></textarea>
+  </div>
+</div>
+<div class="tab-nav no-print">
+  <button class="tab-btn active" onclick="switchTab('diagnostico',this)">📋 Diagnóstico</button>
+  <button class="tab-btn" onclick="switchTab('reuniao',this)">🤖 Ata da Reunião (IA)</button>
+</div>
+
+<!-- ============================================================ -->
+<!--  TAB 1 — DIAGNÓSTICO                                         -->
+<!-- ============================================================ -->
+<div id="tab-diagnostico" class="tab-content active">
+<div class="wrapper">
+
+<!-- 1. IDENTIFICAÇÃO -->
+<div class="section-title"><span class="num">1</span> Identificação do negócio</div>
+<div class="card">
+  <div class="grid-3">
+    <div class="field-group">
+      <label class="field-label">Responsável</label>
+      <input type="text" placeholder="Nome completo">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Cidade / Estado</label>
+      <input type="text" placeholder="Ex: Goiânia / GO">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Bairro / Região</label>
+      <input type="text" placeholder="Ex: Setor Marista">
+    </div>
+  </div>
+  <div class="grid-4">
+    <div class="field-group">
+      <label class="field-label">Tipo de negócio</label>
+      <select>
+        <option value="">Selecione...</option>
+        <option>Academia tradicional</option>
+        <option>Estúdio boutique</option>
+        <option>Centro de movimento</option>
+        <option>Box / CrossFit</option>
+        <option>Ecossistema / multi-modalidade</option>
+        <option>Personal studio</option>
+        <option>Pilates / yoga</option>
+        <option>Misto</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Tempo de operação</label>
+      <select>
+        <option value="">Selecione...</option>
+        <option>Menos de 6 meses</option>
+        <option>6 meses a 1 ano</option>
+        <option>1 a 2 anos</option>
+        <option>2 a 5 anos</option>
+        <option>Mais de 5 anos</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Área (m²)</label>
+      <input type="number" placeholder="Ex: 400">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Nº de espaços físicos</label>
+      <input type="number" placeholder="Ex: 2">
+    </div>
+  </div>
+  <div class="field-group">
+    <label class="field-label">Modalidades / Ofertas ativas</label>
+    <div class="tag-group" id="modalidades-tags">
+      <span class="tag" onclick="toggleTag(this)">CrossFit</span>
+      <span class="tag" onclick="toggleTag(this)">Musculação</span>
+      <span class="tag" onclick="toggleTag(this)">Musculação Terapêutica</span>
+      <span class="tag" onclick="toggleTag(this)">Funcional</span>
+      <span class="tag" onclick="toggleTag(this)">Pilates</span>
+      <span class="tag" onclick="toggleTag(this)">Yoga</span>
+      <span class="tag" onclick="toggleTag(this)">Natação</span>
+      <span class="tag" onclick="toggleTag(this)">Programa específico</span>
+      <span class="tag" onclick="toggleTag(this)">Personal Training</span>
+      <span class="tag" onclick="toggleTag(this)">Consultoria / avaliação</span>
+    </div>
+  </div>
+  <div class="field-group" style="margin-top:4px;">
+    <label class="field-label">Público-alvo principal</label>
+    <div class="tag-group">
+      <span class="tag" onclick="toggleTag(this)">Mulheres 40+</span>
+      <span class="tag" onclick="toggleTag(this)">Homens 30-50</span>
+      <span class="tag" onclick="toggleTag(this)">Jovens adultos</span>
+      <span class="tag" onclick="toggleTag(this)">Idosos 60+</span>
+      <span class="tag" onclick="toggleTag(this)">Sedentários</span>
+      <span class="tag" onclick="toggleTag(this)">Atletas</span>
+      <span class="tag" onclick="toggleTag(this)">Classe A/B</span>
+      <span class="tag" onclick="toggleTag(this)">Saúde e longevidade</span>
+      <span class="tag" onclick="toggleTag(this)">Performance</span>
+      <span class="tag" onclick="toggleTag(this)">Estética</span>
+    </div>
+  </div>
+  <div class="field-group" style="margin-top:6px;">
+    <label class="field-label">Posicionamento atual</label>
+    <textarea placeholder="Como o cliente descreve o negócio? Qual a proposta de valor percebida pelo mercado?"></textarea>
+  </div>
+  <div class="field-group">
+    <label class="field-label">Dependência operacional do dono</label>
+    <select>
+      <option>Muito alta — tudo passa por ele</option>
+      <option>Alta — maior parte das decisões</option>
+      <option>Média — equipe autônoma em parte</option>
+      <option>Baixa — equipe bem estruturada</option>
+    </select>
+  </div>
+</div>
+
+<!-- 2. NÚMEROS -->
+<div class="section-title"><span class="num">2</span> Números do negócio</div>
+<div class="card">
+  <div class="grid-4">
+    <div class="field-group">
+      <label class="field-label">Alunos ativos (total)</label>
+      <input type="number" id="alunos" placeholder="Ex: 107" oninput="calcMetrics()">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Faturamento total (R$)</label>
+      <input type="number" id="faturamento" placeholder="Ex: 45000" oninput="calcMetrics()">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Fluxo de caixa real (R$)</label>
+      <input type="number" id="fluxo" placeholder="Ex: 30000" oninput="calcMetrics()">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Custo fixo mensal (R$)</label>
+      <input type="number" id="custo" placeholder="Ex: 20000" oninput="calcMetrics()">
+    </div>
+  </div>
+  <div class="grid-4" style="margin-top:2px;">
+    <div class="metric-card">
+      <div class="mc-label">Ticket Médio</div>
+      <div class="mc-value" id="calc-ticket">—</div>
+      <div class="mc-unit">R$ / aluno</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Margem Operacional</div>
+      <div class="mc-value" id="calc-margem">—</div>
+      <div class="mc-unit">% do fluxo</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Ponto de Equilíbrio</div>
+      <div class="mc-value" id="calc-pe">—</div>
+      <div class="mc-unit">alunos mín.</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">LTV médio</div>
+      <div class="mc-value" id="ltv-val">—</div>
+      <div class="mc-unit">meses de permanência</div>
+    </div>
+  </div>
+  <div style="margin-top:2px;">
+    <label class="field-label">LTV (tempo médio de permanência — meses)</label>
+    <input type="number" id="ltv" placeholder="Ex: 9" oninput="calcMetrics()">
+  </div>
+
+  <div class="divider"></div>
+  <p class="card-label">Planos por modalidade</p>
+  <div id="planos-container">
+    <div class="grid-4 plano-row" style="margin-bottom:6px;align-items:end;">
+      <div><label class="field-label">Modalidade / plano</label><input type="text" placeholder="Ex: CrossFit 3x/sem"></div>
+      <div><label class="field-label">Valor (R$)</label><input type="number" placeholder="Ex: 225"></div>
+      <div><label class="field-label">Nº alunos</label><input type="number" placeholder="Ex: 80"></div>
+      <div><label class="field-label">Ticket médio real (R$)</label><input type="number" placeholder="Ex: 210"></div>
+    </div>
+    <div class="grid-4 plano-row" style="margin-bottom:6px;">
+      <input type="text" placeholder="Ex: Musculação Terapêutica">
+      <input type="number" placeholder="Ex: 280">
+      <input type="number" placeholder="Ex: 15">
+      <input type="number" placeholder="Ex: 252">
+    </div>
+    <div class="grid-4 plano-row" style="margin-bottom:6px;">
+      <input type="text" placeholder="Outro...">
+      <input type="number" placeholder="Valor">
+      <input type="number" placeholder="Nº alunos">
+      <input type="number" placeholder="Ticket real">
+    </div>
+  </div>
+  <button class="btn-secondary no-print" onclick="addPlanoRow()">+ Plano</button>
+
+  <div class="divider"></div>
+  <div class="grid-3">
+    <div>
+      <p class="card-label">Leads (últimos 90 dias)</p>
+      <input type="number" id="leads" placeholder="Ex: 20" oninput="calcMetrics()">
+      <label class="field-label">Canal principal de entrada</label>
+      <select>
+        <option>Instagram + WhatsApp</option>
+        <option>Indicação</option>
+        <option>Google / Maps</option>
+        <option>Tráfego pago</option>
+        <option>Não rastreado</option>
+      </select>
+    </div>
+    <div>
+      <p class="card-label">Matrículas (últimos 90 dias)</p>
+      <input type="number" id="conversoes" placeholder="Ex: 9" oninput="calcMetrics()">
+      <label class="field-label">Taxa de conversão</label>
+      <div class="metric-card" style="text-align:left;padding:6px 10px;">
+        <div class="mc-value" id="calc-conv" style="font-size:1.2rem;">—</div>
+        <div class="mc-unit">leads → matrículas</div>
+      </div>
+    </div>
+    <div>
+      <p class="card-label">Registro de leads</p>
+      <select>
+        <option>Todos registrados no CRM</option>
+        <option>Maioria registrada</option>
+        <option>Poucos registrados</option>
+        <option>Sem sistema de registro</option>
+      </select>
+      <label class="field-label">Sistema atual usado</label>
+      <select>
+        <option>Next Fit</option>
+        <option>SCA</option>
+        <option>Tecnofit</option>
+        <option>Planilha própria</option>
+        <option>Sem sistema</option>
+        <option>Outro</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- 3. DIAGNÓSTICO POR ALAVANCA -->
+<div class="section-title"><span class="num">3</span> Diagnóstico por alavanca</div>
+
+<!-- ESTRATÉGIA -->
+<div class="card">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+    <span class="pill pill-dark">Alavanca 1</span>
+    <div>
+      <div style="font-weight:500;font-size:14px;">Estratégia</div>
+      <div style="font-size:11px;color:var(--texto-muted);">Posicionamento, marketing, metas e indicadores</div>
+    </div>
+  </div>
+  <div id="estrategia-pillars">
+    <!-- score rows gerados por JS -->
+  </div>
+  <div style="margin-top:0.8rem;">
+    <label class="field-label">Observações — Estratégia</label>
+    <textarea placeholder="Conteúdo publicado? Campanhas? Posicionamento claro ou confuso? Conflito entre marca e público desejado?"></textarea>
+  </div>
+</div>
+
+<!-- VENDAS -->
+<div class="card">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+    <span class="pill pill-orange">Alavanca 2</span>
+    <div>
+      <div style="font-weight:500;font-size:14px;">Vendas</div>
+      <div style="font-size:11px;color:var(--texto-muted);">Conversão, atendimento e Experiência de Resultados</div>
+    </div>
+  </div>
+  <div id="vendas-pillars"></div>
+  <div class="divider"></div>
+  <p class="card-label">Perfil predominante dos leads</p>
+  <div class="grid-2" style="margin-top:6px;gap:6px;">
+    <div>
+      <label class="field-label">% leads autônomos (5%)</label>
+      <input type="number" id="pct5" min="0" max="100" placeholder="Ex: 25" oninput="updateLeadBar()">
+    </div>
+    <div>
+      <label class="field-label">% precisam de acolhimento (95%)</label>
+      <input type="number" id="pct95" min="0" max="100" placeholder="Ex: 75" readonly style="background:#f0f0f0;">
+    </div>
+  </div>
+  <div class="lead-bar">
+    <div class="lead-5" id="bar5" style="width:25%">5% — 25%</div>
+    <div class="lead-95" id="bar95">95% — 75%</div>
+  </div>
+  <div class="info-box">Os 95% precisam de acolhimento e condução. Quem domina esse grupo domina o crescimento sustentável.</div>
+  <div style="margin-top:0.8rem;">
+    <label class="field-label">Observações — Vendas</label>
+    <textarea placeholder="Tem aula experimental? Script de atendimento? Envia tabela de preço no primeiro contato? Follow-up estruturado?"></textarea>
+  </div>
+</div>
+
+<!-- RETENÇÃO -->
+<div class="card">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+    <span class="pill pill-gray">Alavanca 3</span>
+    <div>
+      <div style="font-weight:500;font-size:14px;">Retenção</div>
+      <div style="font-size:11px;color:var(--texto-muted);">Permanência, jornada e relacionamento</div>
+    </div>
+  </div>
+  <div id="retencao-pillars"></div>
+  <div class="divider"></div>
+  <div class="grid-3">
+    <div>
+      <label class="field-label">Churn mensal estimado (%)</label>
+      <input type="number" placeholder="Ex: 8">
+    </div>
+    <div>
+      <label class="field-label">Tempo médio de permanência</label>
+      <select>
+        <option>Menos de 3 meses</option>
+        <option>3 a 6 meses</option>
+        <option>6 a 12 meses</option>
+        <option>Mais de 1 ano</option>
+        <option>Não monitorado</option>
+      </select>
+    </div>
+    <div>
+      <label class="field-label">Alunos por indicação (%)</label>
+      <input type="number" placeholder="Ex: 30">
+    </div>
+  </div>
+  <div style="margin-top:0.8rem;">
+    <label class="field-label">Observações — Retenção</label>
+    <textarea placeholder="Tem onboarding? Faz revisões periódicas? Monitora frequência? Tem protocolo de reativação? Sistema de graduação/gamificação?"></textarea>
+  </div>
+</div>
+
+<!-- 4. PROCESSOS -->
+<div class="section-title"><span class="num">4</span> Processos existentes</div>
+<div class="card">
+  <div class="grid-2">
+    <div>
+      <p class="card-label" style="margin-bottom:6px;">Estratégia & Marketing</p>
+      <div class="checklist">
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Posicionamento definido por escrito</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Calendário de conteúdo ativo</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Campanhas pagas rodando</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Metas mensais documentadas</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Análise semanal de indicadores</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Sistema de gestão (CRM/ERP) ativo</span></label>
+      </div>
+    </div>
+    <div>
+      <p class="card-label" style="margin-bottom:6px;">Comercial & Vendas</p>
+      <div class="checklist">
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Pré-qualificação de leads</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Registro sistemático de leads</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Script de atendimento padronizado</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Experiência de Resultados estruturada</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Follow-up sistemático (sem envio de tabela)</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Proposta consultiva personalizada</span></label>
+      </div>
+    </div>
+  </div>
+  <div class="grid-2" style="margin-top:0.8rem;">
+    <div>
+      <p class="card-label" style="margin-bottom:6px;">Técnico & Entrega</p>
+      <div class="checklist">
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Avaliação inicial estruturada (anamnese)</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Mapeamento de sintomas e dores</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Bioimpedância / análise corporal</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Revisões periódicas de treino</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Checkpoints de resultado (21d / 12sem)</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Programa/produto de entrada definido</span></label>
+      </div>
+    </div>
+    <div>
+      <p class="card-label" style="margin-bottom:6px;">Sucesso do cliente & Retenção</p>
+      <div class="checklist">
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Onboarding estruturado do novo aluno</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Monitoramento ativo de frequência</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Protocolo de reativação de ausente</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Estratégia de indicação ativa</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Sistema de graduação / gamificação</span></label>
+        <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><span class="ci-text">Pesquisa de satisfação (NPS)</span></label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. RISCOS -->
+<div class="section-title"><span class="num">5</span> Sinais de risco identificados</div>
+<div class="card">
+  <p style="font-size:12px;color:var(--texto-muted);margin-bottom:10px;">Marque os sinais observados durante a conversa</p>
+  <div class="risk-list">
+    <label class="risk-item" onclick="toggleRisk(this)"><input type="checkbox"><span>Improviso operacional — sem processos documentados</span></label>
+    <label class="risk-item" onclick="toggleRisk(this)"><input type="checkbox"><span>Sem CRM / registro de leads inexistente</span></label>
+    <label class="risk-item" onclick="toggleRisk(this)"><input type="checkbox"><span>Envia tabela de preço no primeiro contato</span></label>
+    <label class="risk-item" onclick="toggleRisk(this)"><input type="checkbox"><span>Experimental sem estrutura de valor (solta)</span></label>
+    <label class="risk-item" onclick="toggleRisk(this)"><input type="checkbox"><span>Follow-up inexistente após primeiro contato</span></label>
+    <label class="risk-item" onclick="toggleRisk(this)"><input type="checkbox"><span>Posicionamento confuso / conflito de marca</span></label>
+    <label class="risk-item" onclick="toggleRisk(this)"><input type="checkbox"><span>Negócio 100% dependente do dono</span></label>
+    <label class="risk-item critical-risk" onclick="toggleRisk(this)"><input type="checkbox"><span>⚠ Churn alto — queda recente de alunos</span></label>
+    <label class="risk-item critical-risk" onclick="toggleRisk(this)"><input type="checkbox"><span>⚠ Faturamento instável / sem previsibilidade</span></label>
+    <label class="risk-item critical-risk" onclick="toggleRisk(this)"><input type="checkbox"><span>⚠ Equipe sem linguagem comercial</span></label>
+    <label class="risk-item" onclick="toggleRisk(this)"><input type="checkbox"><span>Tabela de preços complexa / muitos planos</span></label>
+    <label class="risk-item" onclick="toggleRisk(this)"><input type="checkbox"><span>Retenção reativa (só age no cancelamento)</span></label>
+    <label class="risk-item" onclick="toggleRisk(this)"><input type="checkbox"><span>Sistema subutilizado (só pagamento/check-in)</span></label>
+    <label class="risk-item" onclick="toggleRisk(this)"><input type="checkbox"><span>Gamificação / indicação existente mas inativa</span></label>
+    <label class="risk-item" onclick="toggleRisk(this)"><input type="checkbox"><span>Avaliação inicial e consultoria inexistentes</span></label>
+  </div>
+</div>
+
+<!-- 6. EQUIPE -->
+<div class="section-title"><span class="num">6</span> Estrutura de equipe</div>
+<div class="card">
+  <div id="equipe-container">
+    <div class="grid-3" style="margin-bottom:6px;">
+      <div><label class="field-label">Função / cargo</label><input type="text" placeholder="Ex: Recepção"></div>
+      <div><label class="field-label">Nome</label><input type="text" placeholder="Ex: Ana"></div>
+      <div><label class="field-label">Status / observação</label><input type="text" placeholder="Ex: Precisa treinamento comercial"></div>
+    </div>
+    <div class="grid-3" style="margin-bottom:6px;">
+      <input type="text" placeholder="Ex: Professor"><input type="text" placeholder="Nome"><input type="text" placeholder="Observação">
+    </div>
+    <div class="grid-3" style="margin-bottom:6px;">
+      <input type="text" placeholder="Ex: Gestão / sócio"><input type="text" placeholder="Nome"><input type="text" placeholder="Observação">
+    </div>
+  </div>
+  <button class="btn-secondary no-print" onclick="addEquipeRow()">+ Pessoa</button>
+  <div style="margin-top:0.8rem;">
+    <label class="field-label">Observações gerais da equipe</label>
+    <textarea placeholder="Carga horária, linguagem comercial, participação no processo de venda, necessidade de consultora de relacionamento..."></textarea>
+  </div>
+</div>
+
+<!-- 7. HISTÓRICO DE FATURAMENTO -->
+<div class="section-title"><span class="num">7</span> Histórico de faturamento</div>
+<div class="card">
+  <div class="info-box" style="margin-bottom:1rem;">
+    💡 Marque <strong>Não sei</strong> na frente de cada linha que o gestor desconhece. Ideal enviar antes da reunião para o cliente preencher.
+  </div>
+
+  <!-- ANO ANTERIOR -->
+  <div style="margin-bottom:1.4rem;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+      <span class="pill pill-gray">Ano anterior</span>
+      <select id="ano-anterior" style="width:90px;margin-bottom:0;font-size:12px;padding:4px 8px;">
+        <option>2024</option><option>2025</option><option>2023</option><option>2022</option>
+      </select>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="hist-table">
+        <thead><tr>
+          <th class="row-label">Indicador</th>
+          <th class="ns-col">Não sei</th>
+          <th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th>
+          <th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th>
+        </tr></thead>
+        <tbody id="hist-ant-body">
+          <tr data-row="ant-fat">
+            <td class="row-label">Faturamento total (R$)</td>
+            <td class="ns-col"><label class="ns-toggle"><input type="checkbox" onchange="toggleRowNS(this)"><span>—</span></label></td>
+            <td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td>
+            <td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td>
+          </tr>
+          <tr data-row="ant-flx">
+            <td class="row-label">Recebido / Fluxo caixa (R$)</td>
+            <td class="ns-col"><label class="ns-toggle"><input type="checkbox" onchange="toggleRowNS(this)"><span>—</span></label></td>
+            <td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td>
+            <td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td>
+          </tr>
+          <tr data-row="ant-alu">
+            <td class="row-label">Alunos ativos</td>
+            <td class="ns-col"><label class="ns-toggle"><input type="checkbox" onchange="toggleRowNS(this)"><span>—</span></label></td>
+            <td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td>
+            <td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td>
+          </tr>
+          <tr data-row="ant-lds">
+            <td class="row-label">Leads / Oportunidades</td>
+            <td class="ns-col"><label class="ns-toggle"><input type="checkbox" onchange="toggleRowNS(this)"><span>—</span></label></td>
+            <td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td>
+            <td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ANO ATUAL -->
+  <div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+      <span class="pill pill-orange">Ano atual</span>
+      <span style="font-size:13px;font-weight:500;color:var(--laranja);" id="ano-atual-label">2026</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="hist-table">
+        <thead><tr>
+          <th class="row-label">Indicador</th>
+          <th class="ns-col">Não sei</th>
+          <th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th>
+          <th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th>
+        </tr></thead>
+        <tbody>
+          <tr data-row="atu-fat">
+            <td class="row-label">Faturamento total (R$)</td>
+            <td class="ns-col"><label class="ns-toggle"><input type="checkbox" onchange="toggleRowNS(this)"><span>—</span></label></td>
+            <td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td>
+            <td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td>
+          </tr>
+          <tr data-row="atu-flx">
+            <td class="row-label">Recebido / Fluxo caixa (R$)</td>
+            <td class="ns-col"><label class="ns-toggle"><input type="checkbox" onchange="toggleRowNS(this)"><span>—</span></label></td>
+            <td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td>
+            <td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td>
+          </tr>
+          <tr data-row="atu-alu">
+            <td class="row-label">Alunos ativos</td>
+            <td class="ns-col"><label class="ns-toggle"><input type="checkbox" onchange="toggleRowNS(this)"><span>—</span></label></td>
+            <td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td>
+            <td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td>
+          </tr>
+          <tr data-row="atu-lds">
+            <td class="row-label">Leads / Oportunidades</td>
+            <td class="ns-col"><label class="ns-toggle"><input type="checkbox" onchange="toggleRowNS(this)"><span>—</span></label></td>
+            <td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td>
+            <td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td><td><input type="number" class="cell-input"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 8. PERFIL DE PLANOS ATIVOS -->
+<div class="section-title"><span class="num">8</span> Perfil de planos ativos</div>
+<div class="card">
+  <p style="font-size:12px;color:var(--texto-muted);margin-bottom:0.5rem;">Cenário atual vs. data comparativa. Preencha alunos e ticket de cada plano — o gráfico atualiza automaticamente.</p>
+
+  <!-- Cabeçalho das colunas -->
+  <div class="pp-header">
+    <div class="pp-col-plano"></div>
+    <div class="pp-col-grupo">
+      <span class="pill pill-gray" style="font-size:10px;">Cenário atual</span>
+      <div class="pp-col-sub">
+        <span>Nº alunos</span><span>Ticket (R$)</span><span>Observação</span>
+      </div>
+    </div>
+    <div class="pp-col-grupo">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="pill pill-orange" style="font-size:10px;">Comparativo / novo</span>
+        <input type="text" id="comp-data-label" placeholder="Data ou período (ex: Jun/26)" style="width:140px;font-size:11px;padding:3px 7px;margin-bottom:0;background:var(--laranja-light);border-color:#F0C4A0;">
+      </div>
+      <div class="pp-col-sub">
+        <span>Nº alunos</span><span>Ticket (R$)</span><span>Observação</span>
+      </div>
+    </div>
+    <div class="pp-col-spark">Evolução</div>
+  </div>
+
+  <div id="planos-perfil-container">
+    <div class="pp-row" data-plano="Mensal">
+      <div class="pp-col-plano">Mensal</div>
+      <div class="pp-col-grupo">
+        <input type="number" class="pp-n-atual" placeholder="0" oninput="updatePP(this)">
+        <input type="number" class="pp-t-atual" placeholder="0" oninput="updatePP(this)">
+        <input type="text" class="pp-obs-atual" placeholder="Obs...">
+      </div>
+      <div class="pp-col-grupo">
+        <input type="number" class="pp-n-novo" placeholder="0" oninput="updatePP(this)">
+        <input type="number" class="pp-t-novo" placeholder="0" oninput="updatePP(this)">
+        <input type="text" class="pp-obs-novo" placeholder="Obs...">
+      </div>
+      <div class="pp-col-spark"><canvas class="pp-spark" width="80" height="36"></canvas><div class="pp-delta"></div></div>
+    </div>
+    <div class="pp-row" data-plano="Recorrência">
+      <div class="pp-col-plano">Recorrência</div>
+      <div class="pp-col-grupo">
+        <input type="number" class="pp-n-atual" placeholder="0" oninput="updatePP(this)">
+        <input type="number" class="pp-t-atual" placeholder="0" oninput="updatePP(this)">
+        <input type="text" class="pp-obs-atual" placeholder="Obs...">
+      </div>
+      <div class="pp-col-grupo">
+        <input type="number" class="pp-n-novo" placeholder="0" oninput="updatePP(this)">
+        <input type="number" class="pp-t-novo" placeholder="0" oninput="updatePP(this)">
+        <input type="text" class="pp-obs-novo" placeholder="Obs...">
+      </div>
+      <div class="pp-col-spark"><canvas class="pp-spark" width="80" height="36"></canvas><div class="pp-delta"></div></div>
+    </div>
+    <div class="pp-row" data-plano="Trimestral">
+      <div class="pp-col-plano">Trimestral</div>
+      <div class="pp-col-grupo">
+        <input type="number" class="pp-n-atual" placeholder="0" oninput="updatePP(this)">
+        <input type="number" class="pp-t-atual" placeholder="0" oninput="updatePP(this)">
+        <input type="text" class="pp-obs-atual" placeholder="Obs...">
+      </div>
+      <div class="pp-col-grupo">
+        <input type="number" class="pp-n-novo" placeholder="0" oninput="updatePP(this)">
+        <input type="number" class="pp-t-novo" placeholder="0" oninput="updatePP(this)">
+        <input type="text" class="pp-obs-novo" placeholder="Obs...">
+      </div>
+      <div class="pp-col-spark"><canvas class="pp-spark" width="80" height="36"></canvas><div class="pp-delta"></div></div>
+    </div>
+    <div class="pp-row" data-plano="Semestral">
+      <div class="pp-col-plano">Semestral</div>
+      <div class="pp-col-grupo">
+        <input type="number" class="pp-n-atual" placeholder="0" oninput="updatePP(this)">
+        <input type="number" class="pp-t-atual" placeholder="0" oninput="updatePP(this)">
+        <input type="text" class="pp-obs-atual" placeholder="Obs...">
+      </div>
+      <div class="pp-col-grupo">
+        <input type="number" class="pp-n-novo" placeholder="0" oninput="updatePP(this)">
+        <input type="number" class="pp-t-novo" placeholder="0" oninput="updatePP(this)">
+        <input type="text" class="pp-obs-novo" placeholder="Obs...">
+      </div>
+      <div class="pp-col-spark"><canvas class="pp-spark" width="80" height="36"></canvas><div class="pp-delta"></div></div>
+    </div>
+    <div class="pp-row" data-plano="Anual">
+      <div class="pp-col-plano">Anual</div>
+      <div class="pp-col-grupo">
+        <input type="number" class="pp-n-atual" placeholder="0" oninput="updatePP(this)">
+        <input type="number" class="pp-t-atual" placeholder="0" oninput="updatePP(this)">
+        <input type="text" class="pp-obs-atual" placeholder="Obs...">
+      </div>
+      <div class="pp-col-grupo">
+        <input type="number" class="pp-n-novo" placeholder="0" oninput="updatePP(this)">
+        <input type="number" class="pp-t-novo" placeholder="0" oninput="updatePP(this)">
+        <input type="text" class="pp-obs-novo" placeholder="Obs...">
+      </div>
+      <div class="pp-col-spark"><canvas class="pp-spark" width="80" height="36"></canvas><div class="pp-delta"></div></div>
+    </div>
+  </div>
+  <div id="planos-extras-container"></div>
+  <button class="btn-secondary no-print" style="margin-top:8px;" onclick="addPlanoPerfilRow()">+ Outro plano</button>
+
+  <div class="divider" style="margin-top:1rem;"></div>
+  <div class="grid-4">
+    <div class="metric-card"><div class="mc-label">Alunos atual</div><div class="mc-value" id="pp-total-a">—</div><div class="mc-unit">total mapeado</div></div>
+    <div class="metric-card"><div class="mc-label">Alunos comparativo</div><div class="mc-value" id="pp-total-n">—</div><div class="mc-unit">após mudanças</div></div>
+    <div class="metric-card"><div class="mc-label">Ticket médio atual</div><div class="mc-value" id="pp-ticket-a">—</div><div class="mc-unit">R$ ponderado</div></div>
+    <div class="metric-card"><div class="mc-label">Ticket médio novo</div><div class="mc-value" id="pp-ticket-n">—</div><div class="mc-unit">R$ ponderado</div></div>
+  </div>
+</div>
+
+<!-- 9. PRÓXIMOS PASSOS -->
+<div class="section-title"><span class="num">9</span> Próximos passos combinados</div>
+<div class="card">
+  <div class="info-box no-print" style="margin-bottom:0.8rem;">
+    Este campo pode ser preenchido manualmente durante a call <strong>ou gerado automaticamente</strong> pela IA ao processar a transcrição na aba "Ata da Reunião" — e compõe o PDF principal de uso interno ou compartilhado com o gestor/dono.
+  </div>
+  <div id="passos-container">
+    <div class="passo-row">
+      <div class="passo-num">1</div>
+      <input type="text" class="passo-acao" placeholder="Ação / entrega...">
+      <input type="text" class="passo-resp" placeholder="Responsável">
+      <input type="date" class="passo-data">
+      <button class="passo-del no-print" onclick="delPasso(this)" title="Remover">×</button>
+    </div>
+    <div class="passo-row">
+      <div class="passo-num">2</div>
+      <input type="text" class="passo-acao" placeholder="Ação...">
+      <input type="text" class="passo-resp" placeholder="Responsável">
+      <input type="date" class="passo-data">
+      <button class="passo-del no-print" onclick="delPasso(this)" title="Remover">×</button>
+    </div>
+    <div class="passo-row">
+      <div class="passo-num">3</div>
+      <input type="text" class="passo-acao" placeholder="Ação...">
+      <input type="text" class="passo-resp" placeholder="Responsável">
+      <input type="date" class="passo-data">
+      <button class="passo-del no-print" onclick="delPasso(this)" title="Remover">×</button>
+    </div>
+    <div class="passo-row">
+      <div class="passo-num">4</div>
+      <input type="text" class="passo-acao" placeholder="Ação...">
+      <input type="text" class="passo-resp" placeholder="Responsável">
+      <input type="date" class="passo-data">
+      <button class="passo-del no-print" onclick="delPasso(this)" title="Remover">×</button>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;" class="no-print">
+    <button class="btn-secondary" onclick="addPassoRow()">+ Ação manual</button>
+    <button class="btn-orange" onclick="switchTab('reuniao', document.querySelectorAll('.tab-btn')[1])" style="font-size:13px;padding:7px 14px;">✦ Gerar pela transcrição</button>
+  </div>
+</div>
+
+<!-- 10. SCORE -->
+<div class="section-title"><span class="num">10</span> Score diagnóstico</div>
+<div class="card">
+  <div class="summary-score">
+    <h2>Score geral do negócio</h2>
+    <div class="score-ring" id="score-valor">—<span>/10</span></div>
+    <div class="score-desc" id="score-desc">Preencha as avaliações acima para calcular</div>
+  </div>
+  <div class="grid-3" style="margin-top:0.8rem;">
+    <div class="metric-card"><div class="mc-label">Estratégia</div><div class="mc-value" id="score-est">—</div><div class="mc-unit">média da alavanca</div></div>
+    <div class="metric-card"><div class="mc-label">Vendas</div><div class="mc-value" id="score-vnd">—</div><div class="mc-unit">média da alavanca</div></div>
+    <div class="metric-card"><div class="mc-label">Retenção</div><div class="mc-value" id="score-ret">—</div><div class="mc-unit">média da alavanca</div></div>
+  </div>
+  <div style="margin-top:1rem;">
+    <label class="field-label">Síntese do mentor — diagnóstico geral</label>
+    <textarea style="min-height:110px;" placeholder="Maiores oportunidades identificadas, gargalo principal, prioridade de implementação e caminho recomendado para 30-90 dias..."></textarea>
+  </div>
+</div>
+
+<div class="action-bar no-print">
+  <button class="btn-secondary" onclick="window.location.reload()">↺ Limpar</button>
+  <button class="btn-secondary" onclick="exportarDiagnosticoTexto()" style="border-color:var(--laranja);color:var(--laranja);">
+    📋 Exportar dados para IA
+  </button>
+  <button class="btn-secondary" onclick="preencherModelo()" style="border-color:#1D9E75;color:#0F6E56;font-weight:600;">
+    🎯 Preencher modelo (demo)
+  </button>
+  <button class="btn-export" onclick="exportarPDF()">⬇ Exportar PDF</button>
+</div>
+
+<!-- MODAL de exportação de dados -->
+<div id="modal-export" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:999;align-items:center;justify-content:center;">
+  <div style="background:white;border-radius:var(--radius-lg);padding:1.5rem;max-width:680px;width:94%;max-height:80vh;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 40px rgba(0,0,0,0.25);">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-size:15px;font-weight:600;">📋 Dados do diagnóstico</div>
+        <div style="font-size:12px;color:var(--texto-muted);margin-top:2px;">Cole isso junto com a transcrição na aba "Ata da Reunião" → o Claude combina os dois automaticamente</div>
+      </div>
+      <button onclick="fecharModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--texto-muted);padding:0 4px;">×</button>
+    </div>
+    <textarea id="modal-texto" style="flex:1;min-height:320px;font-size:12px;font-family:monospace;border:0.5px solid var(--cinza-borda);border-radius:var(--radius);padding:12px;resize:none;background:var(--cinza-fundo);color:var(--texto);margin-bottom:0;" readonly></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn-secondary" onclick="fecharModal()">Fechar</button>
+      <button class="btn-orange" onclick="copiarEIrParaAta()">📋 Copiar e ir para Ata →</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /wrapper tab1 -->
+</div><!-- /tab-diagnostico -->
+
+<!-- ============================================================ -->
+<!--  TAB 2 — ATA DA REUNIÃO (IA)                                 -->
+<!-- ============================================================ -->
+<div id="tab-reuniao" class="tab-content">
+<div class="wrapper">
+
+<div class="section-title"><span class="num">✦</span> Ata da Reunião — gerada por IA</div>
+
+<div class="transcricao-area">
+  <p style="font-size:12px;color:var(--texto-muted);margin-bottom:8px;">Cole aqui o resumo da reunião gerado por outra IA (ChatGPT, Gemini, Fireflies, Otter etc.) ou transcreva manualmente os pontos principais.</p>
+
+  <div style="background:var(--laranja-light);border:0.5px solid #F0C4A0;border-radius:var(--radius);padding:10px 14px;margin-bottom:10px;font-size:12px;color:var(--laranja);">
+    <strong>ℹ️ Como funciona o botão "Gerar Ata":</strong><br>
+    O botão chama a IA diretamente — mas isso só funciona quando o arquivo está hospedado em um servidor (ex: Netlify, GitHub Pages). 
+    Rodando localmente, o navegador bloqueia a chamada por segurança (política CORS).<br><br>
+    <strong>Alternativa imediata:</strong> cole o resumo no chat do Claude e peça 
+    <em>"organize isso como ata de mentoria Alavanca Fitness"</em> — depois cole o resultado no campo abaixo para incluir na exportação PDF.
+  </div>
+  <textarea id="transcricao-input" placeholder="Cole aqui o resumo do Tactiq / transcrição da reunião...
+
+💡 DICA: primeiro clique em 'Exportar dados para IA' na aba Diagnóstico e cole o resultado ANTES da transcrição. O Claude vai combinar os dados que você preencheu com o que foi dito na call.
+
+Quanto mais detalhado, melhor será a ata gerada."></textarea>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <button class="btn-orange" onclick="gerarAta()">✦ Gerar Ata com IA</button>
+    <button class="btn-secondary" onclick="usarTranscricaoDemo()" style="border-color:#1D9E75;color:#0F6E56;font-weight:600;">📄 Usar transcrição demo</button>
+    <button class="btn-secondary" onclick="limparAta()">Limpar</button>
+    <span style="font-size:11px;color:var(--texto-muted);" id="ai-status"></span>
+  </div>
+</div>
+
+<div class="ai-output" id="ai-output" style="display:none;">
+  <div class="ai-output-inner" id="ai-output-inner">
+    <div style="display:flex;align-items:center;gap:10px;color:var(--texto-sec);font-size:13px;" id="ai-loading">
+      Gerando ata <div class="loading-dots"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</div>
+
+<div id="ata-gerada" style="display:none;">
+  <div class="action-bar no-print" style="border-top:none;padding-top:0;margin-top:0;">
+    <button class="btn-secondary" onclick="exportarPDFCompleto()">⬇ Exportar Diagnóstico + Ata (PDF)</button>
+    <button class="btn-export" onclick="exportarAta()">⬇ Exportar só a Ata (PDF)</button>
+  </div>
+</div>
+
+<div class="transcricao-area" style="margin-top:1rem;">
+  <p style="font-size:12px;font-weight:500;margin-bottom:6px;">📋 Ata gerada no chat — cole aqui para incluir no PDF</p>
+  <p style="font-size:11px;color:var(--texto-muted);margin-bottom:8px;">Cole aqui a ata organizada pelo Claude no chat. Ela será incluída na exportação PDF junto com o diagnóstico.</p>
+  <div id="ata-manual-content" contenteditable="true" style="min-height:200px;border:0.5px solid var(--cinza-borda);border-radius:var(--radius);padding:12px;font-size:13px;line-height:1.7;background:var(--cinza-card);outline:none;" placeholder="Cole aqui..."></div>
+  <div class="action-bar no-print" style="border-top:none;padding-top:8px;margin-top:0;">
+    <button class="btn-secondary" onclick="exportarPDFCompleto()">⬇ Exportar Diagnóstico + Ata (PDF)</button>
+    <button class="btn-export" onclick="exportarAta()">⬇ Exportar só a Ata (PDF)</button>
+  </div>
+</div>
+
+</div>
+</div><!-- /tab-reuniao -->
+
+<script>
+// ============================================================
+// PILLAR DEFINITIONS
+// ============================================================
+const PILLARS = {
+  estrategia: [
+    { id:'e1', name:'Posicionamento', sub:'Clareza de para quem e por quê' },
+    { id:'e2', name:'Marketing', sub:'Geração de leads qualificados' },
+    { id:'e3', name:'Metas e indicadores', sub:'KPIs monitorados ativamente' },
+    { id:'e4', name:'Conteúdo', sub:'Publicação regular e estratégica' },
+  ],
+  vendas: [
+    { id:'v1', name:'Atendimento comercial', sub:'Qualidade e agilidade no contato' },
+    { id:'v2', name:'Pré-qualificação', sub:'Filtra leads antes da experiência' },
+    { id:'v3', name:'Experiência de Resultados', sub:'Experimental estruturada e consultiva' },
+    { id:'v4', name:'Follow-up', sub:'Acompanhamento sistemático de leads' },
+    { id:'v5', name:'Proposta de valor', sub:'Vende transformação, não preço' },
+  ],
+  retencao: [
+    { id:'r1', name:'Onboarding', sub:'Entrada e integração do novo aluno' },
+    { id:'r2', name:'Acompanhamento ativo', sub:'Monitora frequência e evolução' },
+    { id:'r3', name:'Evolução percebida', sub:'Aluno enxerga progresso claro' },
+    { id:'r4', name:'Comunidade', sub:'Vínculos e engajamento entre alunos' },
+    { id:'r5', name:'Consultoria / avaliação', sub:'Ritual de diagnóstico periódico' },
+  ]
+};
+
+const SCORE_LABELS = ['—','Crítico','Muito fraco','Fraco','Abaixo da média','Regular','Razoável','Bom','Muito bom','Excelente','Referência'];
+const scoreColor = v => v === 0 ? '#8A8884' : v <= 3 ? '#A03000' : v <= 5 ? '#8A6020' : v <= 7 ? '#1E6840' : '#0F3820';
+
+function buildPillarRows(containerId, pillars, accent) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = pillars.map(p => `
+    <div class="pillar-row">
+      <div class="pillar-name">${p.name}<small>${p.sub}</small></div>
+      <select class="score-select" id="sel_${p.id}" onchange="updatePillar('${p.id}')">
+        <option value="0">—</option>
+        <option value="-1">Não monitorado</option>
+        ${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}">${n}</option>`).join('')}
+      </select>
+      <div class="meter"><div class="meter-fill" id="bar_${p.id}" style="width:0%;background:${accent}"></div></div>
+      <div class="score-label" id="lbl_${p.id}">—</div>
+    </div>
+  `).join('');
+}
+
+buildPillarRows('estrategia-pillars', PILLARS.estrategia, 'var(--preto)');
+buildPillarRows('vendas-pillars', PILLARS.vendas, 'var(--laranja)');
+buildPillarRows('retencao-pillars', PILLARS.retencao, 'var(--cinza-medio)');
+
+function updatePillar(id) {
+  const val = parseInt(document.getElementById('sel_'+id).value);
+  const bar = document.getElementById('bar_'+id);
+  const lbl = document.getElementById('lbl_'+id);
+  if (val === -1) {
+    bar.style.width = '0%';
+    lbl.textContent = 'Não monitorado';
+    lbl.style.color = '#8A8884';
+    lbl.style.fontStyle = 'italic';
+  } else if (val === 0) {
+    bar.style.width = '0%';
+    lbl.textContent = '—';
+    lbl.style.color = '#8A8884';
+    lbl.style.fontStyle = 'normal';
+  } else {
+    bar.style.width = (val*10)+'%';
+    lbl.textContent = SCORE_LABELS[val];
+    lbl.style.color = scoreColor(val);
+    lbl.style.fontStyle = 'normal';
+  }
+  updateScore();
+}
+
+function getAllScores() {
+  const get = id => parseInt(document.getElementById('sel_'+id)?.value)||0;
+  return {
+    est: PILLARS.estrategia.map(p=>get(p.id)).filter(v=>v>0),
+    vnd: PILLARS.vendas.map(p=>get(p.id)).filter(v=>v>0),
+    ret: PILLARS.retencao.map(p=>get(p.id)).filter(v=>v>0),
+  };
+}
+
+function avg(arr) { return arr.length ? (arr.reduce((a,b)=>a+b,0)/arr.length) : null; }
+
+function updateScore() {
+  const { est, vnd, ret } = getAllScores();
+  const ae = avg(est), av = avg(vnd), ar = avg(ret);
+  document.getElementById('score-est').textContent = ae ? ae.toFixed(1) : '—';
+  document.getElementById('score-vnd').textContent = av ? av.toFixed(1) : '—';
+  document.getElementById('score-ret').textContent = ar ? ar.toFixed(1) : '—';
+  const all = [...est, ...vnd, ...ret];
+  if (all.length >= 4) {
+    const total = avg(all).toFixed(1);
+    document.getElementById('score-valor').innerHTML = total+'<span>/10</span>';
+    const n = parseFloat(total);
+    const descs = [
+      [4,'Zona crítica — prioridade máxima de estruturação'],
+      [6,'Base fraca — espaço grande de melhoria nas 3 alavancas'],
+      [7.5,'Estrutura razoável — focar nos gargalos identificados'],
+      [9,'Negócio bem estruturado — refinar e escalar'],
+      [11,'Operação de referência — manutenção e expansão'],
+    ];
+    const d = descs.find(([t])=>n<t);
+    document.getElementById('score-desc').textContent = d ? d[1] : '';
+  } else {
+    document.getElementById('score-valor').innerHTML = '—<span>/10</span>';
+    document.getElementById('score-desc').textContent = 'Preencha as avaliações acima para calcular';
+  }
+}
+
+// ============================================================
+// METRICS
+// ============================================================
+function calcMetrics() {
+  const a = +document.getElementById('alunos').value||0;
+  const fat = +document.getElementById('faturamento').value||0;
+  const flx = +document.getElementById('fluxo').value||0;
+  const custo = +document.getElementById('custo').value||0;
+  const leads = +document.getElementById('leads').value||0;
+  const conv = +document.getElementById('conversoes').value||0;
+  const ltv = +document.getElementById('ltv').value||0;
+  document.getElementById('calc-ticket').textContent = a&&flx ? 'R$'+Math.round(flx/a) : '—';
+  document.getElementById('calc-margem').textContent = flx&&custo ? Math.round(((flx-custo)/flx)*100)+'%' : '—';
+  const tk = a&&flx ? flx/a : 0;
+  document.getElementById('calc-pe').textContent = custo&&tk ? Math.ceil(custo/tk) : '—';
+  document.getElementById('ltv-val').textContent = ltv ? ltv+' meses' : '—';
+  document.getElementById('calc-conv').textContent = leads&&conv ? Math.round((conv/leads)*100)+'%' : '—';
+}
+
+function updateLeadBar() {
+  let p5 = parseInt(document.getElementById('pct5').value)||25;
+  p5 = Math.max(0,Math.min(100,p5));
+  const p95 = 100-p5;
+  document.getElementById('pct95').value = p95;
+  document.getElementById('bar5').style.width = p5+'%';
+  document.getElementById('bar5').textContent = '5% — '+p5+'%';
+  document.getElementById('bar95').textContent = '95% — '+p95+'%';
+}
+
+// ============================================================
+// UI HELPERS
+// ============================================================
+function toggleTag(el) { el.classList.toggle('selected'); }
+function toggleCheck(el) {
+  const cb = el.querySelector('input[type=checkbox]');
+  el.classList.toggle('checked', cb.checked);
+}
+function toggleRisk(el) {
+  const cb = el.querySelector('input[type=checkbox]');
+  el.classList.toggle('active-risk', cb.checked);
+}
+
+function addPlanoRow() {
+  const c = document.getElementById('planos-container');
+  const d = document.createElement('div');
+  d.className='grid-4 plano-row'; d.style.marginBottom='6px';
+  d.innerHTML='<input type="text" placeholder="Modalidade / plano"><input type="number" placeholder="Valor (R$)"><input type="number" placeholder="Nº alunos"><input type="number" placeholder="Ticket real">';
+  c.appendChild(d);
+}
+function addEquipeRow() {
+  const c = document.getElementById('equipe-container');
+  const d = document.createElement('div');
+  d.className='grid-3'; d.style.marginBottom='6px';
+  d.innerHTML='<input type="text" placeholder="Função"><input type="text" placeholder="Nome"><input type="text" placeholder="Observação">';
+  c.appendChild(d);
+}
+function addPassoRow() {
+  const c = document.getElementById('passos-container');
+  const d = document.createElement('div');
+  d.className='grid-2'; d.style.marginBottom='8px'; d.style.alignItems='center';
+  d.innerHTML='<input type="text" placeholder="Ação..."><div class="grid-2" style="gap:6px"><input type="text" placeholder="Responsável"><input type="date"></div>';
+  c.appendChild(d);
+}
+
+function onProgChange() {
+  const val = document.getElementById('prog-select').value;
+  const vig = document.getElementById('prog-vigencia');
+  vig.classList.toggle('show', val === 'alavanca' || val === 'comercial');
+}
+
+function selectProg() {} // legacy no-op
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function updateMeta() {
+  const nome = document.getElementById('academia-nome').value;
+  document.getElementById('subtitle-academia').textContent = nome || 'Formulário estruturado de mentoria — preencha durante a call';
+  document.title = nome ? `Diagnóstico — ${nome} | QG.90` : 'Diagnóstico — QG.90';
+}
+
+// ============================================================
+// EXPORTAR PDF
+// ============================================================
+function exportarPDF() {
+  document.getElementById('tab-diagnostico').classList.add('active');
+  document.getElementById('tab-reuniao').classList.remove('active');
+  window.print();
+}
+function exportarAta() {
+  document.getElementById('tab-diagnostico').classList.remove('active');
+  document.getElementById('tab-reuniao').classList.add('active');
+  window.print();
+}
+function exportarPDFCompleto() {
+  document.getElementById('tab-diagnostico').classList.add('active');
+  document.getElementById('tab-reuniao').classList.add('active');
+  window.print();
+  setTimeout(()=>{
+    document.getElementById('tab-diagnostico').classList.add('active');
+    document.getElementById('tab-reuniao').classList.remove('active');
+  }, 1000);
+}
+
+// ============================================================
+// IA — GERAR ATA
+// ============================================================
+async function gerarAta() {
+  const texto = document.getElementById('transcricao-input').value.trim();
+  if (!texto) { alert('Cole o resumo da reunião antes de gerar.'); return; }
+
+  const output = document.getElementById('ai-output');
+  const inner = document.getElementById('ai-output-inner');
+  const status = document.getElementById('ai-status');
+  const ataGerada = document.getElementById('ata-gerada');
+
+  output.style.display = 'block';
+  ataGerada.style.display = 'none';
+  inner.innerHTML = `<div style="display:flex;align-items:center;gap:10px;color:var(--texto-sec);font-size:13px;">Gerando ata <div class="loading-dots"><span></span><span></span><span></span></div></div>`;
+  status.textContent = 'Processando...';
+
+  const nomeAcademia = document.getElementById('academia-nome').value || 'Negócio';
+  const dataStr = document.getElementById('data-sessao').value || new Date().toLocaleDateString('pt-BR');
+
+  const temDiagnostico = texto.includes('DADOS DO DIAGNÓSTICO — SISTEMA QG.90');
+
+  const prompt = `Você é um consultor especialista do Método Alavanca Fitness (QG.90). Gere uma ata estruturada e profissional desta sessão de mentoria.
+
+NEGÓCIO: ${nomeAcademia}
+DATA: ${dataStr}
+${temDiagnostico ? '\nIMPORTANTE: O texto abaixo contém DUAS partes:\n1. "DADOS DO DIAGNÓSTICO" — campos preenchidos pelo mentor no sistema durante a call (scores, checkboxes, números digitados, riscos marcados, próximos passos). Use esses dados como fatos concretos e verificados.\n2. "TRANSCRIÇÃO DA REUNIÃO" — o que foi dito na call. Use para contexto, nuances, falas e detalhes não capturados nos campos.\nCombine as duas fontes para gerar a ata mais completa e precisa possível.' : ''}
+
+CONTEÚDO DA SESSÃO:
+${texto}
+
+Gere a ata em formato HTML simples (apenas tags h3, p, ul/li, strong, e divs com classes específicas). Siga EXATAMENTE esta estrutura:
+
+<h3>Contexto do negócio</h3>
+<p>Resumo do contexto, histórico e momento atual.</p>
+
+<h3>Diagnóstico identificado</h3>
+<p><strong>Gargalo principal:</strong> [identifique o maior gargalo]</p>
+<ul>
+<li><strong>Estratégia/Posicionamento:</strong> ...</li>
+<li><strong>Comercial/Vendas:</strong> ...</li>
+<li><strong>Retenção:</strong> ...</li>
+</ul>
+
+<h3>Números e métricas da sessão</h3>
+<ul>
+<li>Alunos ativos: ...</li>
+<li>Faturamento: ...</li>
+<li>Ticket médio: ...</li>
+<li>LTV: ...</li>
+<li>[demais números mencionados]</li>
+</ul>
+
+<h3>Score por alavanca</h3>
+<ul>
+<li>Estratégia: .../10</li>
+<li>Vendas: .../10</li>
+<li>Retenção: .../10</li>
+<li>Score geral: .../10</li>
+</ul>
+
+<h3>Processos existentes e lacunas</h3>
+<p>O que já existe e o que falta estruturar.</p>
+
+<h3>Oportunidades mapeadas</h3>
+<div class="task-item"><span class="t-badge badge-insight">Insight</span>Descrição da oportunidade</div>
+
+<h3>Ações definidas</h3>
+<p><strong>Imediatas (até 7 dias):</strong></p>
+<div class="task-item"><span class="t-badge badge-acao">Ação</span>Descrição — Responsável — Prazo</div>
+<p><strong>Curto prazo (8–30 dias):</strong></p>
+<div class="task-item"><span class="t-badge badge-acao">Ação</span>Descrição — Responsável — Prazo</div>
+<p><strong>Médio prazo (31–90 dias):</strong></p>
+<div class="task-item"><span class="t-badge badge-acao">Ação</span>Descrição — Responsável — Prazo</div>
+
+<h3>Riscos identificados</h3>
+<div class="task-item"><span class="t-badge badge-risco">Risco</span>Descrição — nível: Crítico/Moderado</div>
+
+<h3>Projeções e metas</h3>
+<div class="task-item"><span class="t-badge badge-meta">Meta</span>Descrição — horizonte de tempo</div>
+
+<h3>Próxima sessão</h3>
+<p>Temas pendentes e materiais solicitados.</p>
+
+Seja objetivo e direto. Não invente dados. Use apenas o que está nas informações fornecidas. Priorize os dados do formulário de diagnóstico quando disponíveis.`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await resp.json();
+    const html = data.content?.map(b=>b.text||'').join('') || '<p>Não foi possível gerar a ata.</p>';
+    inner.innerHTML = html;
+    ataGerada.style.display = 'block';
+    status.textContent = '✓ Ata gerada com sucesso';
+  } catch(err) {
+    inner.innerHTML = `<p style="color:var(--laranja);">Erro ao conectar com a IA: ${err.message}</p><p style="font-size:12px;color:var(--texto-muted);margin-top:6px;">Verifique a conexão e tente novamente.</p>`;
+    status.textContent = 'Erro';
+  }
+}
+
+function limparAta() {
+  document.getElementById('transcricao-input').value = '';
+  document.getElementById('ai-output').style.display = 'none';
+  document.getElementById('ata-gerada').style.display = 'none';
+  document.getElementById('ai-status').textContent = '';
+}
+
+// ============================================================
+// HISTÓRICO — Não sei POR LINHA
+// ============================================================
+function toggleRowNS(cb) {
+  const tr = cb.closest('tr');
+  tr.classList.toggle('ns-row', cb.checked);
+  const span = cb.closest('.ns-toggle').querySelector('span');
+  span.textContent = cb.checked ? '✕' : '—';
+}
+
+// ============================================================
+// PERFIL DE PLANOS v2 — sparklines + cálculos
+// ============================================================
+function drawSpark(canvas, vAtual, vNovo) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+  if (!vAtual && !vNovo) return;
+  const max = Math.max(vAtual, vNovo, 1);
+  const barW = (w - 12) / 2;
+  const aH = Math.round((vAtual / max) * (h - 6));
+  const nH = Math.round((vNovo / max) * (h - 6));
+  ctx.fillStyle = '#D0CEC8';
+  ctx.fillRect(2, h - aH - 2, barW, aH);
+  ctx.fillStyle = vNovo >= vAtual ? '#1D9E75' : '#D4620A';
+  ctx.fillRect(barW + 10, h - nH - 2, barW, nH);
+}
+
+function updatePP(input) {
+  const row = input.closest('.pp-row');
+  const nA = parseFloat(row.querySelector('.pp-n-atual')?.value) || 0;
+  const tA = parseFloat(row.querySelector('.pp-t-atual')?.value) || 0;
+  const nN = parseFloat(row.querySelector('.pp-n-novo')?.value) || 0;
+  const tN = parseFloat(row.querySelector('.pp-t-novo')?.value) || 0;
+  const canvas = row.querySelector('.pp-spark');
+  const delta = row.querySelector('.pp-delta');
+  if (canvas) drawSpark(canvas, nA, nN);
+  if (delta && (nA || nN)) {
+    if (!nA) { delta.textContent = ''; return; }
+    const pct = Math.round(((nN - nA) / nA) * 100);
+    delta.textContent = (pct >= 0 ? '+' : '') + pct + '%';
+    delta.className = 'pp-delta ' + (pct >= 0 ? 'up' : 'dn');
+  } else if (delta) { delta.textContent = ''; }
+  calcPlanoPerfil();
+}
+
+function calcPlanoPerfil() {
+  const rows = document.querySelectorAll('#planos-perfil-container .pp-row, #planos-extras-container .pp-row');
+  let totA=0, totN=0, wA=0, wN=0;
+  rows.forEach(row => {
+    const nA = parseFloat(row.querySelector('.pp-n-atual')?.value)||0;
+    const tA = parseFloat(row.querySelector('.pp-t-atual')?.value)||0;
+    const nN = parseFloat(row.querySelector('.pp-n-novo')?.value)||0;
+    const tN = parseFloat(row.querySelector('.pp-t-novo')?.value)||0;
+    totA+=nA; wA+=nA*tA; totN+=nN; wN+=nN*tN;
+  });
+  document.getElementById('pp-total-a').textContent = totA||'—';
+  document.getElementById('pp-total-n').textContent = totN||'—';
+  document.getElementById('pp-ticket-a').textContent = totA ? 'R$'+Math.round(wA/totA) : '—';
+  document.getElementById('pp-ticket-n').textContent = totN ? 'R$'+Math.round(wN/totN) : '—';
+}
+
+function addPlanoPerfilRow() {
+  const c = document.getElementById('planos-extras-container');
+  const d = document.createElement('div');
+  d.className='pp-row';
+  d.innerHTML=`
+    <div class="pp-col-plano"><input type="text" placeholder="Nome do plano" style="width:82px;font-size:12px;padding:4px 6px;"></div>
+    <div class="pp-col-grupo">
+      <input type="number" class="pp-n-atual" placeholder="0" oninput="updatePP(this)">
+      <input type="number" class="pp-t-atual" placeholder="0" oninput="updatePP(this)">
+      <input type="text" class="pp-obs-atual" placeholder="Obs...">
+    </div>
+    <div class="pp-col-grupo">
+      <input type="number" class="pp-n-novo" placeholder="0" oninput="updatePP(this)">
+      <input type="number" class="pp-t-novo" placeholder="0" oninput="updatePP(this)">
+      <input type="text" class="pp-obs-novo" placeholder="Obs...">
+    </div>
+    <div class="pp-col-spark"><canvas class="pp-spark" width="80" height="36"></canvas><div class="pp-delta"></div></div>`;
+  c.appendChild(d);
+}
+
+// ============================================================
+// PASSOS v2
+// ============================================================
+function addPassoRow() {
+  const c = document.getElementById('passos-container');
+  const num = c.querySelectorAll('.passo-row').length + 1;
+  const d = document.createElement('div');
+  d.className='passo-row';
+  d.innerHTML=`<div class="passo-num">${num}</div>
+    <input type="text" class="passo-acao" placeholder="Ação...">
+    <input type="text" class="passo-resp" placeholder="Responsável">
+    <input type="date" class="passo-data">
+    <button class="passo-del no-print" onclick="delPasso(this)">×</button>`;
+  c.appendChild(d);
+}
+function delPasso(btn) {
+  const row = btn.closest('.passo-row');
+  row.remove();
+  document.querySelectorAll('#passos-container .passo-num').forEach((n,i)=>n.textContent=i+1);
+}
+
+// ============================================================
+// EXPORTAR DADOS DO DIAGNÓSTICO PARA IA
+// ============================================================
+function exportarDiagnosticoTexto() {
+  const get = (id) => document.getElementById(id)?.value || '';
+  const getText = (id) => document.getElementById(id)?.textContent?.trim() || '';
+
+  // --- CABEÇALHO ---
+  const academia = get('academia-nome') || '(não preenchido)';
+  const mentor = get('mentor-nome') || '(não preenchido)';
+  const data = get('data-sessao') || '(não preenchido)';
+  const instagram = get('instagram-nome') || '';
+  const prog = document.getElementById('prog-select')?.options[document.getElementById('prog-select')?.selectedIndex]?.text || '';
+
+  // --- SCORES ---
+  const scoreIds = {
+    'Estratégia': ['e1','e2','e3','e4'],
+    'Vendas': ['v1','v2','v3','v4','v5'],
+    'Retenção': ['r1','r2','r3','r4','r5']
+  };
+  const PILLAR_NAMES = {
+    e1:'Posicionamento', e2:'Marketing', e3:'Metas e indicadores', e4:'Conteúdo',
+    v1:'Atendimento comercial', v2:'Pré-qualificação', v3:'Experiência de Resultados', v4:'Follow-up', v5:'Proposta de valor',
+    r1:'Onboarding', r2:'Acompanhamento ativo', r3:'Evolução percebida', r4:'Comunidade', r5:'Consultoria/avaliação'
+  };
+  let scoresText = '';
+  for (const [alavanca, ids] of Object.entries(scoreIds)) {
+    scoresText += `\n  ${alavanca}:\n`;
+    ids.forEach(id => {
+      const el = document.getElementById('sel_'+id);
+      const val = el?.value || '0';
+      const lbl = val === '-1' ? 'Não monitorado' : val === '0' ? 'Não avaliado' : `${val}/10 — ${document.getElementById('lbl_'+id)?.textContent || ''}`;
+      scoresText += `    - ${PILLAR_NAMES[id]}: ${lbl}\n`;
+    });
+  }
+  const scoreGeral = getText('score-valor').replace('\n','') || '—';
+  const scoreEst = getText('score-est') || '—';
+  const scoreVnd = getText('score-vnd') || '—';
+  const scoreRet = getText('score-ret') || '—';
+
+  // --- NÚMEROS ---
+  const alunos = get('alunos');
+  const fat = get('faturamento');
+  const fluxo = get('fluxo');
+  const custo = get('custo');
+  const ltv = get('ltv');
+  const leads = get('leads');
+  const conv = get('conversoes');
+  const ticketCalc = getText('calc-ticket');
+  const margemCalc = getText('calc-margem');
+
+  // --- PLANOS ---
+  let planosText = '';
+  document.querySelectorAll('#planos-container .plano-row').forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    if (inputs[0]?.value) {
+      planosText += `    - ${inputs[0].value}: R$${inputs[1]?.value||'?'} · ${inputs[2]?.value||'?'} alunos · Ticket real: R$${inputs[3]?.value||'?'}\n`;
+    }
+  });
+
+  // --- CHECKBOXES DE PROCESSOS ---
+  let processosHas = [], processosNo = [];
+  document.querySelectorAll('.check-item').forEach(item => {
+    const cb = item.querySelector('input[type=checkbox]');
+    const txt = item.querySelector('.ci-text')?.textContent?.trim();
+    if (txt) {
+      if (cb?.checked) processosHas.push(txt);
+      else processosNo.push(txt);
+    }
+  });
+
+  // --- RISCOS MARCADOS ---
+  let riscosMarcados = [];
+  document.querySelectorAll('.risk-item input[type=checkbox]:checked').forEach(cb => {
+    const txt = cb.closest('.risk-item')?.querySelector('span')?.textContent?.trim();
+    if (txt) riscosMarcados.push(txt);
+  });
+
+  // --- EQUIPE ---
+  let equipeText = '';
+  document.querySelectorAll('#equipe-container .grid-3').forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    if (inputs[0]?.value) {
+      equipeText += `    - ${inputs[0].value}: ${inputs[1]?.value||''} — ${inputs[2]?.value||''}\n`;
+    }
+  });
+
+  // --- PRÓXIMOS PASSOS ---
+  let passosText = '';
+  document.querySelectorAll('#passos-container .passo-row').forEach((row, i) => {
+    const acao = row.querySelector('.passo-acao')?.value;
+    const resp = row.querySelector('.passo-resp')?.value;
+    const data2 = row.querySelector('.passo-data')?.value;
+    if (acao) passosText += `    ${i+1}. ${acao}${resp ? ' — ' + resp : ''}${data2 ? ' — ' + data2 : ''}\n`;
+  });
+
+  // --- PERFIL DE PLANOS ---
+  let perfilText = '';
+  document.querySelectorAll('#planos-perfil-container .pp-row, #planos-extras-container .pp-row').forEach(row => {
+    const nome = row.querySelector('.pp-col-plano')?.textContent?.trim() || row.querySelector('.pp-col-plano input')?.value;
+    const nA = row.querySelector('.pp-n-atual')?.value;
+    const tA = row.querySelector('.pp-t-atual')?.value;
+    const nN = row.querySelector('.pp-n-novo')?.value;
+    const tN = row.querySelector('.pp-t-novo')?.value;
+    if (nome && (nA || nN)) {
+      perfilText += `    - ${nome}: atual ${nA||0} alunos / R$${tA||0} → novo ${nN||0} alunos / R$${tN||0}\n`;
+    }
+  });
+
+  // --- SÍNTESE ---
+  const sintese = document.querySelector('#tab-diagnostico textarea[placeholder*="Maiores oportunidades"]')?.value || '';
+
+  // --- TAGS SELECIONADAS ---
+  const tags = [...document.querySelectorAll('.tag.selected')].map(t=>t.textContent.trim()).join(', ');
+
+  // --- MONTAR TEXTO FINAL ---
+  const texto = `═══════════════════════════════════════════════
+DADOS DO DIAGNÓSTICO — SISTEMA QG.90
+Gerado em: ${new Date().toLocaleString('pt-BR')}
+═══════════════════════════════════════════════
+
+IDENTIFICAÇÃO
+  Academia/Estúdio: ${academia}
+  Instagram: ${instagram || '—'}
+  Mentor: ${mentor}
+  Data da sessão: ${data}
+  Programa: ${prog || '—'}
+  Público/modalidades: ${tags || '—'}
+
+NÚMEROS DO NEGÓCIO
+  Alunos ativos: ${alunos || '—'}
+  Faturamento total: R$ ${fat || '—'}
+  Fluxo de caixa real: R$ ${fluxo || '—'}
+  Custo fixo: R$ ${custo || '—'}
+  Ticket médio calculado: ${ticketCalc || '—'}
+  Margem operacional: ${margemCalc || '—'}
+  LTV médio: ${ltv ? ltv + ' meses' : '—'}
+  Leads (90 dias): ${leads || '—'}
+  Matrículas (90 dias): ${conv || '—'}
+
+PLANOS E MODALIDADES
+${planosText || '  (não preenchido)\n'}
+PERFIL DE PLANOS ATIVOS
+${perfilText || '  (não preenchido)\n'}
+SCORES POR ALAVANCA
+${scoresText}
+  Score geral: ${scoreGeral}
+  Estratégia: ${scoreEst} | Vendas: ${scoreVnd} | Retenção: ${scoreRet}
+
+PROCESSOS QUE JÁ EXISTEM (✓)
+${processosHas.length ? processosHas.map(p=>'  ✓ '+p).join('\n') : '  (nenhum marcado)'}
+
+PROCESSOS QUE FALTAM (✕)
+${processosNo.length ? processosNo.map(p=>'  ✕ '+p).join('\n') : '  (nenhum marcado)'}
+
+RISCOS IDENTIFICADOS
+${riscosMarcados.length ? riscosMarcados.map(r=>'  ⚠ '+r).join('\n') : '  (nenhum marcado)'}
+
+EQUIPE
+${equipeText || '  (não preenchido)\n'}
+PRÓXIMOS PASSOS COMBINADOS
+${passosText || '  (não preenchido)\n'}
+${sintese ? 'SÍNTESE DO MENTOR\n  ' + sintese + '\n' : ''}
+═══════════════════════════════════════════════
+FIM DOS DADOS DO DIAGNÓSTICO
+Cole a transcrição da reunião ABAIXO desta linha
+═══════════════════════════════════════════════
+`;
+
+  document.getElementById('modal-texto').value = texto;
+  document.getElementById('modal-export').style.display = 'flex';
+}
+
+function fecharModal() {
+  document.getElementById('modal-export').style.display = 'none';
+}
+
+function copiarEIrParaAta() {
+  const texto = document.getElementById('modal-texto').value;
+  navigator.clipboard.writeText(texto).then(() => {
+    fecharModal();
+    // Vai para a aba de ata e injeta o texto no campo
+    switchTab('reuniao', document.querySelectorAll('.tab-btn')[1]);
+    setTimeout(() => {
+      const ta = document.getElementById('transcricao-input');
+      const atual = ta.value.trim();
+      if (!atual) {
+        ta.value = texto + '\n\n';
+      } else if (!atual.includes('DADOS DO DIAGNÓSTICO')) {
+        ta.value = texto + '\n\nTRANSCRIÇÃO DA REUNIÃO:\n' + atual;
+      }
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+      // Status
+      document.getElementById('ai-status').textContent = '✓ Dados do diagnóstico injetados — cole a transcrição abaixo e clique em Gerar Ata';
+    }, 200);
+  }).catch(() => {
+    // fallback se clipboard falhar
+    const ta = document.getElementById('transcricao-input');
+    switchTab('reuniao', document.querySelectorAll('.tab-btn')[1]);
+    setTimeout(() => {
+      ta.value = document.getElementById('modal-texto').value + '\n\n';
+      ta.focus();
+      fecharModal();
+    }, 200);
+  });
+}
+
+// Fecha modal clicando fora
+document.getElementById('modal-export')?.addEventListener('click', function(e) {
+  if (e.target === this) fecharModal();
+});
+document.getElementById('data-sessao').valueAsDate = new Date();
+document.getElementById('ano-atual-label').textContent = new Date().getFullYear();
+
+// ============================================================
+// DEMO — PREENCHER MODELO (dados fictícios realistas)
+// ============================================================
+function preencherModelo() {
+  if (!confirm('Preencher o formulário com dados fictícios de demonstração?\n\nIsso vai substituir os campos atuais.')) return;
+
+  // ── CABEÇALHO ──
+  setVal('academia-nome', 'Studio Movimento Livre');
+  setVal('mentor-nome', 'Nelson Rabelo');
+  setVal('instagram-nome', '@movimentolivre_gyn');
+  document.getElementById('data-sessao').valueAsDate = new Date();
+  const ps = document.getElementById('prog-select');
+  if (ps) { ps.value = 'alavanca'; onProgChange(); }
+
+  // ── IDENTIFICAÇÃO (campos por índice via query) ──
+  setNthInput('#tab-diagnostico input[type=text]', 0, 'Carla Medeiros');
+  setNthInput('#tab-diagnostico input[type=text]', 1, 'Goiânia / GO');
+  setNthInput('#tab-diagnostico input[type=text]', 2, 'Setor Bueno');
+  setNthSelect('#tab-diagnostico select', 1, 'Estúdio boutique');
+  setNthSelect('#tab-diagnostico select', 2, '2 a 5 anos');
+  setNthInput('#tab-diagnostico input[type=number]', 0, '120');
+
+  // Tags
+  ['Mulheres 40+','Sedentários','Saúde e longevidade','Classe A/B'].forEach(tag => {
+    document.querySelectorAll('.tag').forEach(t => { if(t.textContent.trim()===tag) t.classList.add('selected'); });
+  });
+  ['Musculação Terapêutica','Pilates / yoga','Consultoria / avaliação'].forEach(tag => {
+    document.querySelectorAll('.tag').forEach(t => { if(t.textContent.trim()===tag) t.classList.add('selected'); });
+  });
+
+  // Posicionamento
+  setNthTextarea(0, 'Estúdio especializado em movimento funcional para mulheres 40+. Foco em saúde, longevidade e qualidade de vida. Atualmente percebido como "pilates caro" pelo mercado, mas a proposta vai muito além disso.');
+
+  // Dependência
+  setNthSelect('#tab-diagnostico select', 3, 'Alta — maior parte das decisões');
+
+  // ── NÚMEROS ──
+  setVal('alunos', '94');
+  setVal('faturamento', '54000');
+  setVal('fluxo', '32000');
+  setVal('custo', '22000');
+  setVal('ltv', '11');
+  setVal('leads', '28');
+  setVal('conversoes', '5');
+  setNthSelect('#tab-diagnostico select', 4, 'Instagram + WhatsApp');
+  setNthSelect('#tab-diagnostico select', 5, 'Maioria registrada');
+  setNthSelect('#tab-diagnostico select', 6, 'Next Fit');
+
+  // Planos
+  const planoRows = document.querySelectorAll('#planos-container .plano-row');
+  if (planoRows[0]) {
+    const i = planoRows[0].querySelectorAll('input');
+    if(i[0]) i[0].value='Pilates 2x/sem'; if(i[1]) i[1].value='580'; if(i[2]) i[2].value='38'; if(i[3]) i[3].value='560';
+  }
+  if (planoRows[1]) {
+    const i = planoRows[1].querySelectorAll('input');
+    if(i[0]) i[0].value='Pilates 3x/sem'; if(i[1]) i[1].value='780'; if(i[2]) i[2].value='30'; if(i[3]) i[3].value='750';
+  }
+  if (planoRows[2]) {
+    const i = planoRows[2].querySelectorAll('input');
+    if(i[0]) i[0].value='Musculação Terap.'; if(i[1]) i[1].value='490'; if(i[2]) i[2].value='26'; if(i[3]) i[3].value='475';
+  }
+
+  // ── SCORES ──
+  const scores = { e1:'4', e2:'3', e3:'2', e4:'3', v1:'3', v2:'2', v3:'2', v4:'2', v5:'3', r1:'4', r2:'2', r3:'3', r4:'7', r5:'1' };
+  Object.entries(scores).forEach(([id, val]) => {
+    const el = document.getElementById('sel_' + id);
+    if (el) { el.value = val; updatePillar(id); }
+  });
+
+  // Lead bar
+  setVal('pct5', '30'); updateLeadBar();
+
+  // Obs vendas
+  setNthTextarea(1, 'Carla envia tabela de preços no WhatsApp logo no primeiro contato. Não tem script. A aula experimental existe mas é genérica, sem devolutiva ou proposta consultiva ao final. Nenhum follow-up sistemático após o contato inicial.');
+
+  // ── RETENÇÃO ──
+  setNthInput('#tab-diagnostico input[type=number]', 12, '7');
+  setNthSelect('#tab-diagnostico select', 8, '6 a 12 meses');
+  setNthInput('#tab-diagnostico input[type=number]', 13, '25');
+  setNthTextarea(2, 'LTV de 11 meses no sistema. Alunos antigos ficam muito tempo. Houve queda de 110 para 94 nos últimos 3 meses. Onboarding informal — Carla explica pessoalmente mas sem processo documentado. Nenhum monitoramento de frequência ou protocolo de reativação.');
+
+  // ── PROCESSOS ──
+  checkByText('Calendário de conteúdo ativo');
+  checkByText('Sistema de gestão (CRM/ERP) ativo');
+  checkByText('Mini anamnese via WhatsApp (informal)');
+  checkByText('Onboarding estruturado do novo aluno');
+
+  // ── RISCOS ──
+  checkRiskByText('Sem CRM / registro de leads inexistente');
+  checkRiskByText('Envia tabela de preço no primeiro contato');
+  checkRiskByText('Experimental sem estrutura de valor (solta)');
+  checkRiskByText('Follow-up inexistente após primeiro contato');
+  checkRiskByText('⚠ Churn alto — queda recente de alunos');
+  checkRiskByText('Avaliação inicial e consultoria inexistentes');
+
+  // ── EQUIPE ──
+  const eqRows = document.querySelectorAll('#equipe-container .grid-3');
+  if (eqRows[0]) { const i=eqRows[0].querySelectorAll('input'); if(i[0])i[0].value='Instrutora Pilates'; if(i[1])i[1].value='Fernanda'; if(i[2])i[2].value='Boa técnica, sem linguagem comercial'; }
+  if (eqRows[1]) { const i=eqRows[1].querySelectorAll('input'); if(i[0])i[0].value='Instrutora Pilates'; if(i[1])i[1].value='Juliana'; if(i[2])i[2].value='Nova contratação, adaptando ao método'; }
+  if (eqRows[2]) { const i=eqRows[2].querySelectorAll('input'); if(i[0])i[0].value='Recepção'; if(i[1])i[1].value='Ana'; if(i[2])i[2].value='Falta treinamento comercial e qualificação de leads'; }
+
+  // ── PRÓXIMOS PASSOS ──
+  const passos = [
+    ['Parar de enviar tabela de preços — convidar para Experiência de Resultados', 'Carla', addDays(3)],
+    ['Estruturar script de atendimento da recepção (Ana)', 'Carla + QG.90', addDays(7)],
+    ['Criar fluxo da consultoria inicial com mapeamento de sintomas', 'Carla + equipe', addDays(15)],
+    ['Solicitar acesso ao sistema de mapeamento de dores via QG.90', 'Carla', addDays(5)],
+  ];
+  const pc = document.getElementById('passos-container');
+  const rows = pc.querySelectorAll('.passo-row');
+  passos.forEach((p, i) => {
+    let row = rows[i];
+    if (!row) { addPassoRow(); row = pc.querySelectorAll('.passo-row')[i]; }
+    if (!row) return;
+    const a = row.querySelector('.passo-acao'); if(a) a.value=p[0];
+    const r = row.querySelector('.passo-resp'); if(r) r.value=p[1];
+    const d = row.querySelector('.passo-data'); if(d) d.value=p[2];
+  });
+
+  // ── SÍNTESE ──
+  const sintEl = document.querySelector('#tab-diagnostico textarea[placeholder*="Maiores oportunidades"]');
+  if (sintEl) sintEl.value = 'O Studio Movimento Livre tem base sólida: comunidade ativa, público bem definido (mulheres 40+, classe A/B) e diferencial técnico real. O maior gargalo é comercial: sem processo, sem follow-up e tabela enviada cedo demais. Prioridade: estruturar o funil comercial e criar a Experiência de Resultados nas próximas 2 semanas.';
+
+  // ── PERFIL DE PLANOS ──
+  const ppRows = document.querySelectorAll('#planos-perfil-container .pp-row');
+  const ppDados = [
+    [38, 560, 42, 610], [30, 750, 35, 800], [26, 475, 30, 520], [0,0,0,0], [0,0,0,0]
+  ];
+  ppRows.forEach((row, i) => {
+    if (!ppDados[i]) return;
+    const na=row.querySelector('.pp-n-atual'); if(na) na.value=ppDados[i][0];
+    const ta=row.querySelector('.pp-t-atual'); if(ta) ta.value=ppDados[i][1];
+    const nn=row.querySelector('.pp-n-novo'); if(nn) nn.value=ppDados[i][2];
+    const tn=row.querySelector('.pp-t-novo'); if(tn) tn.value=ppDados[i][3];
+    updatePP(row.querySelector('.pp-n-atual'));
+  });
+
+  // Calcula tudo
+  calcMetrics(); updateScore(); updateLeadBar(); updateMeta();
+  scheduleAutoSave();
+
+  // Vai para o topo e mostra toast
+  window.scrollTo({top:0, behavior:'smooth'});
+  showToast('🎯 Modelo preenchido! Role para ver os dados. Quando pronto, clique "Exportar dados para IA" e vá para a aba de Ata.');
+}
+
+// ── TRANSCRIÇÃO DEMO ──
+const TRANSCRICAO_DEMO = `TRANSCRIÇÃO DA REUNIÃO — GERADO PELO TACTIQ
+Data: ${new Date().toLocaleDateString('pt-BR')} | Duração: 52 min
+Participantes: Nelson Rabelo (QG.90), Carla Medeiros (Studio Movimento Livre)
+
+---
+
+NELSON: Carla, vou começar entendendo o momento atual do estúdio. Me fala como você está se sentindo com o negócio agora.
+
+CARLA: Nelson, eu tô num momento de muita confusão. O estúdio tá funcionando, a gente tem 94 alunos agora, mas eu sinto que tô correndo no lugar. Faturei R$ 54 mil esse mês mas preciso de pelo menos R$ 32 mil pra cobrir os custos e ainda sobra, mas não tô crescendo. Sinto que perdi alunos nos últimos meses sem entender direito por quê.
+
+NELSON: Que bom que você percebe isso. Você caiu de quanto pra quanto?
+
+CARLA: De 110 pra 94 em uns 3 meses. Sinto que foi saindo devagar e eu fui deixando passar.
+
+NELSON: Isso é um sinal importante. Agora me conta: como é que você atende um lead novo? Alguém que manda mensagem perguntando sobre o estúdio.
+
+CARLA: Ah, eu respondo no WhatsApp, pergunto o que a pessoa tá procurando, e aí já mando os planos e os preços pra ela ver. Se ela se interessar, agendo uma aula experimental.
+
+NELSON: Entendi. E o que acontece depois da aula experimental?
+
+CARLA: Aí depende. Se a pessoa gostou, ela fecha. Se não retorna eu às vezes mando uma mensagem perguntando o que achou.
+
+NELSON: Você tem algum script? Alguma sequência definida de follow-up?
+
+CARLA: Não, é tudo na intuição.
+
+NELSON: Então esse é o nosso ponto de partida. Você tá perdendo oportunidade em duas frentes: primeiro, ao mandar a tabela logo de cara você tira o seu poder de fazer uma consultoria. A pessoa vê o preço e decide sem entender o valor. Segundo, sem follow-up você perde quem ficou "quase lá".
+
+CARLA: É exatamente isso que acontece. Eles somem.
+
+NELSON: A Fernanda e a Juliana participam do processo de venda?
+
+CARLA: Não, elas só dão aula. A recepção é a Ana, mas ela também não sabe bem como abordar.
+
+NELSON: A Ana precisa de treinamento comercial urgente. Ela é a primeira impressão do estúdio. Vou te mandar o kit de recepção de elite essa semana.
+
+CARLA: Adorei isso.
+
+NELSON: Vamos falar de retenção. Você acompanha a frequência dos alunos?
+
+CARLA: Consigo ver no sistema se quiser, mas não tenho o hábito de verificar toda semana.
+
+NELSON: Isso é crítico, Carla. A retenção começa no primeiro contato mas se mantém com acompanhamento. Um aluno que falta duas semanas seguidas sem retorno seu vai embora. Você tem algum ritual de boas-vindas pro aluno novo?
+
+CARLA: Eu apresento o estúdio pessoalmente, mostro os equipamentos, explico a proposta. Mas não é um processo formal, é cada caso um caso.
+
+NELSON: Ponto positivo: você cuida. Mas cuidar sem processo é cuidar por sorte. Vamos estruturar um onboarding de quatro semanas baseado no Método Alavanca.
+
+CARLA: Eu vi nas aulas sobre isso — Acolher, Adaptar, Engajar, Evoluir né?
+
+NELSON: Exato. Agora me fala das suas alunas que ficam. O que você percebe nelas?
+
+CARLA: As antigas ficam porque se sentem em casa. Elas se tornaram amigas umas das outras. Tem grupos de WhatsApp, se encontram fora do estúdio. O estúdio virou um ponto de conexão.
+
+NELSON: Isso é ouro. Comunidade é o seu maior ativo e você ainda não monetizou isso direito. Indicação ativa, eventos, desafios em grupo — tem uma mina aí intocada.
+
+CARLA: Nunca pensei assim. Acho que sempre vi como consequência, não como estratégia.
+
+NELSON: Carla, vou ser direto: o seu produto é excelente. O problema é que você não sabe se vender. E isso é completamente reversível. Em 30 dias, com os processos certos, você já vai sentir a diferença.
+
+CARLA: Preciso muito disso.
+
+NELSON: Então vamos às ações combinadas. Primeiro: a partir de amanhã, sem tabela no primeiro contato. Quando alguém perguntar preço, você responde com uma pergunta — "Antes de falar sobre investimento, me conta: qual é o seu principal objetivo hoje?" Você entende a dor antes de falar de preço.
+
+CARLA: Faz total sentido.
+
+NELSON: Segundo: vou te passar acesso ao sistema de mapeamento de sintomas e dores ainda essa semana. É um diferencial enorme pra você usar na consultoria de entrada. Terceiro: a Ana começa o treinamento de recepção esse semana.
+
+CARLA: Perfeito.
+
+NELSON: Na próxima sessão, quero ver o fluxo de atendimento montado e os primeiros dados de leads registrados no sistema. Combinado?
+
+CARLA: Combinado, Nelson. Saio dessa call com muito mais clareza.
+
+NELSON: Ótimo. Você tem negócio pra crescer muito. Só faltava direção.
+
+---
+FIM DA TRANSCRIÇÃO
+Resumo gerado pelo Tactiq | QG.90 · Método Alavanca Fitness`;
+
+// Helpers
+function setVal(id, val) { const el=document.getElementById(id); if(el) el.value=val; }
+function setNthInput(sel, n, val) { const els=document.querySelectorAll(sel); if(els[n]) els[n].value=val; }
+function setNthSelect(sel, n, val) {
+  const els=document.querySelectorAll(sel);
+  if(!els[n]) return;
+  for(let i=0;i<els[n].options.length;i++) { if(els[n].options[i].text===val){els[n].selectedIndex=i;break;} }
+}
+function setNthTextarea(n, val) { const els=document.querySelectorAll('#tab-diagnostico textarea'); if(els[n]) els[n].value=val; }
+function checkByText(txt) {
+  document.querySelectorAll('.check-item').forEach(item => {
+    if(item.querySelector('.ci-text')?.textContent?.trim()===txt) {
+      const cb=item.querySelector('input[type=checkbox]'); if(cb){cb.checked=true; item.classList.add('checked');}
+    }
+  });
+}
+function checkRiskByText(txt) {
+  document.querySelectorAll('.risk-item').forEach(item => {
+    if(item.querySelector('span')?.textContent?.trim()===txt) {
+      const cb=item.querySelector('input[type=checkbox]'); if(cb){cb.checked=true; item.classList.add('active-risk');}
+    }
+  });
+}
+function addDays(n) {
+  const d=new Date(); d.setDate(d.getDate()+n);
+  return d.toISOString().split('T')[0];
+}
+function showToast(msg) {
+  let t=document.getElementById('demo-toast');
+  if(!t){t=document.createElement('div');t.id='demo-toast';t.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#0F6E56;color:white;padding:12px 22px;border-radius:30px;font-size:13px;font-weight:500;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,0.2);transition:opacity 0.3s;max-width:90vw;text-align:center;';document.body.appendChild(t);}
+  t.textContent=msg; t.style.opacity='1';
+  setTimeout(()=>t.style.opacity='0', 5000);
+}
+
+// Injeta transcrição demo na aba de ata quando demo está ativo
+function usarTranscricaoDemo() {
+  const ta = document.getElementById('transcricao-input');
+  if (!ta) return;
+  const dadosBloco = document.getElementById('modal-texto')?.value || '';
+  if (dadosBloco && dadosBloco.includes('DADOS DO DIAGNÓSTICO')) {
+    ta.value = dadosBloco + '\n\n' + TRANSCRICAO_DEMO;
+  } else {
+    ta.value = TRANSCRICAO_DEMO;
+  }
+  showToast('✓ Transcrição de demonstração colada! Clique em "✦ Gerar Ata com IA"');
+  document.getElementById('ai-status').textContent = 'Transcrição demo carregada — clique em Gerar Ata';
+}
+const SESSION_PREFIX = 'qg90_sessao_';
+let currentSessionId = null;
+let autoSaveTimer = null;
+let isDirty = false;
+
+function coletarDados() {
+  const data = {};
+  document.querySelectorAll('#tab-diagnostico input, #tab-diagnostico select, #tab-diagnostico textarea').forEach((el, i) => {
+    const key = (el.id || el.name || 'f') + '_' + i;
+    data[key] = el.type === 'checkbox' ? el.checked : el.value;
+  });
+  data['_tags'] = [...document.querySelectorAll('.tag.selected')].map(t => t.textContent.trim());
+  const sids = ['e1','e2','e3','e4','v1','v2','v3','v4','v5','r1','r2','r3','r4','r5'];
+  sids.forEach(id => { const el = document.getElementById('sel_'+id); if(el) data['sc_'+id] = el.value; });
+  data['_saved'] = new Date().toISOString();
+  data['_academia'] = document.getElementById('academia-nome')?.value || '';
+  data['_prog'] = document.getElementById('prog-select')?.value || '';
+  return data;
+}
+
+function restaurarDados(data) {
+  if (!data) return;
+  const els = [...document.querySelectorAll('#tab-diagnostico input, #tab-diagnostico select, #tab-diagnostico textarea')];
+  els.forEach((el, i) => {
+    const key = (el.id || el.name || 'f') + '_' + i;
+    if (data[key] === undefined) return;
+    if (el.type === 'checkbox') {
+      el.checked = data[key];
+      el.closest('.check-item')?.classList.toggle('checked', el.checked);
+      el.closest('.risk-item')?.classList.toggle('active-risk', el.checked);
+    } else { el.value = data[key]; }
+  });
+  if (data['_tags']) document.querySelectorAll('.tag').forEach(t => { if(data['_tags'].includes(t.textContent.trim())) t.classList.add('selected'); });
+  const sids = ['e1','e2','e3','e4','v1','v2','v3','v4','v5','r1','r2','r3','r4','r5'];
+  sids.forEach(id => { if(data['sc_'+id]!==undefined){ const el=document.getElementById('sel_'+id); if(el){el.value=data['sc_'+id];updatePillar(id);} } });
+  if (data['_prog']) { const ps = document.getElementById('prog-select'); if(ps){ ps.value=data['_prog']; onProgChange(); } }
+  calcMetrics(); updateLeadBar(); updateScore(); updateMeta();
+}
+
+function setSaveStatus(status) {
+  const dot = document.getElementById('save-dot');
+  const lbl = document.getElementById('save-label');
+  if (!dot||!lbl) return;
+  const nome = document.getElementById('academia-nome')?.value || 'Sessão';
+  const now = new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  if (status==='saved') { dot.style.background='#1D9E75'; lbl.textContent=`✓ Auto-salvo · ${nome} · ${now}`; }
+  else if (status==='dirty') { dot.style.background='#E87A2A'; lbl.textContent=`Editando — ${nome}`; }
+  else if (status==='error') { dot.style.background='#A03000'; lbl.textContent='Erro ao salvar'; }
+  else { dot.style.background='#888'; lbl.textContent='Sem sessão ativa'; }
+  const idlbl = document.getElementById('session-id-label');
+  if (idlbl) idlbl.textContent = currentSessionId ? 'ID '+currentSessionId.replace(SESSION_PREFIX,'') : '';
+}
+
+function scheduleAutoSave() {
+  isDirty = true; setSaveStatus('dirty');
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => {
+    if (!currentSessionId) {
+      const ac = document.getElementById('academia-nome')?.value;
+      const dt = document.getElementById('data-sessao')?.value;
+      if (!ac && !dt) return;
+      currentSessionId = SESSION_PREFIX + Date.now();
+    }
+    try { localStorage.setItem(currentSessionId, JSON.stringify(coletarDados())); setSaveStatus('saved'); isDirty=false; }
+    catch(e) { setSaveStatus('error'); }
+  }, 2000);
+}
+
+function novaSessao() {
+  if (isDirty||currentSessionId) {
+    if (!confirm('Iniciar nova sessão? A atual está salva e pode ser recuperada em "Sessões salvas".')) return;
+  }
+  scheduleAutoSave();
+  currentSessionId = SESSION_PREFIX + Date.now();
+  document.querySelectorAll('#tab-diagnostico input[type=text],#tab-diagnostico input[type=number],#tab-diagnostico textarea').forEach(el=>el.value='');
+  document.querySelectorAll('#tab-diagnostico select').forEach(el=>el.selectedIndex=0);
+  document.querySelectorAll('#tab-diagnostico input[type=checkbox]').forEach(el=>el.checked=false);
+  document.querySelectorAll('.check-item').forEach(el=>el.classList.remove('checked'));
+  document.querySelectorAll('.risk-item').forEach(el=>el.classList.remove('active-risk'));
+  document.querySelectorAll('.tag').forEach(el=>el.classList.remove('selected'));
+  ['e1','e2','e3','e4','v1','v2','v3','v4','v5','r1','r2','r3','r4','r5'].forEach(id=>{const el=document.getElementById('sel_'+id);if(el){el.value='0';updatePillar(id);}});
+  document.getElementById('data-sessao').valueAsDate=new Date();
+  calcMetrics();updateScore();updateLeadBar();setSaveStatus('dirty');
+  window.scrollTo(0,0); switchTab('diagnostico',document.querySelectorAll('.tab-btn')[0]);
+}
+
+function salvarSessaoHTML() {
+  scheduleAutoSave();
+  const academia = document.getElementById('academia-nome')?.value||'sessao';
+  const dt = document.getElementById('data-sessao')?.value?.replace(/-/g,'')||'semdata';
+  const nome = `QG90_${academia.replace(/\s+/g,'_')}_${dt}.html`;
+  const dados = JSON.stringify(coletarDados());
+  const script = `<script>window.addEventListener('load',function(){setTimeout(function(){if(typeof restaurarDados==='function'){try{restaurarDados(${dados});}catch(e){}}},400);});<\/script>`;
+  const h = document.documentElement.outerHTML.replace('</body>', script+'\n</body>');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([h],{type:'text/html;charset=utf-8'}));
+  a.download = nome; a.click(); URL.revokeObjectURL(a.href);
+  const lbl = document.getElementById('save-label');
+  if(lbl) lbl.textContent = `✓ Arquivo baixado: ${nome}`;
+}
+
+function carregarSessoes() {
+  const lista = document.getElementById('sessoes-lista');
+  lista.innerHTML='';
+  const keys = Object.keys(localStorage).filter(k=>k.startsWith(SESSION_PREFIX)).sort().reverse();
+  if (!keys.length) { lista.innerHTML='<p style="font-size:13px;color:var(--texto-muted);text-align:center;padding:1rem;">Nenhuma sessão salva ainda.</p>'; }
+  else keys.forEach(key=>{
+    try {
+      const d=JSON.parse(localStorage.getItem(key));
+      const dt=new Date(d._saved).toLocaleString('pt-BR');
+      const div=document.createElement('div');
+      div.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:0.5px solid var(--cinza-borda);border-radius:8px;';
+      div.innerHTML=`<div><div style="font-size:13px;font-weight:500;">${d._academia||'Sem nome'}</div><div style="font-size:11px;color:var(--texto-muted);">${dt}</div></div><div style="display:flex;gap:6px;"><button onclick="recuperarSessao('${key}')" style="background:var(--preto);color:white;border:none;padding:5px 12px;border-radius:6px;font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;">Carregar</button><button onclick="deletarSessao('${key}',this.closest('div[style]'))" style="background:#FAE0D0;color:#A03000;border:none;padding:5px 10px;border-radius:6px;font-size:11px;cursor:pointer;">✕</button></div>`;
+      lista.appendChild(div);
+    } catch(e){}
+  });
+  document.getElementById('modal-sessoes').style.display='flex';
+}
+
+function recuperarSessao(key) {
+  try { restaurarDados(JSON.parse(localStorage.getItem(key))); currentSessionId=key; setSaveStatus('saved'); document.getElementById('modal-sessoes').style.display='none'; }
+  catch(e){ alert('Erro ao carregar sessão.'); }
+}
+
+function deletarSessao(key,row) {
+  if(!confirm('Apagar esta sessão?')) return;
+  localStorage.removeItem(key); row?.remove();
+}
+
+// Escuta edições para auto-save
+document.addEventListener('input', e=>{ if(e.target.closest('#tab-diagnostico')) scheduleAutoSave(); });
+document.addEventListener('change', e=>{ if(e.target.closest('#tab-diagnostico')) scheduleAutoSave(); });
+window.addEventListener('beforeunload', e=>{ if(isDirty){e.preventDefault();e.returnValue='';} });
+
+// Fecha modal sessões clicando fora
+document.getElementById('modal-sessoes')?.addEventListener('click',function(e){if(e.target===this)this.style.display='none';});
+
+// Recupera última sessão ao abrir (se existir)
+(function() {
+  const keys = Object.keys(localStorage).filter(k=>k.startsWith(SESSION_PREFIX)).sort().reverse();
+  if (keys.length) {
+    try {
+      const d = JSON.parse(localStorage.getItem(keys[0]));
+      const minAtras = Math.round((Date.now()-new Date(d._saved).getTime())/60000);
+      if (minAtras < 480 && d._academia) { // menos de 8h
+        if (confirm(`Retomar sessão anterior? "${d._academia}" — salva há ${minAtras} min`)) {
+          restaurarDados(d); currentSessionId=keys[0]; setSaveStatus('saved');
+        }
+      }
+    } catch(e){}
+  }
+})();
+</script>
+</body>
+</html>
